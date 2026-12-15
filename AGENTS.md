@@ -6,6 +6,8 @@ Four independent KiCad 10 projects, one per directory. Each directory's
 README is that fixture's brief: contact geometry, parts, layout state. Read it
 before touching the fixture, and keep it correct when you do.
 
+Incutec team agents: read `~/Incutec/AGENTS.md` (or `$INCUTEC_WORKSPACE/AGENTS.md`) first.
+
 `OpenMotor-Seesaw/` and `Station-Plates/` are the non-KiCad directories: a filming jig for OpenMotor, and the laser-cut test-station plates generated from the released ESC, FC and RX boards; each README is its brief.
 
 ## Repo
