@@ -11,7 +11,7 @@ is a rerun, not a redraw. Not a KiCad project. Stations: one per design
 | `ESC-30/` | [OpenESC-30x30](https://github.com/OpenDrone-hw/OpenESC-30x30) rev3.3 | base 8, pogo 8, nest 3, press 8 | same layout, its own pad map |
 | `FC-20/` | OpenFC-Lite-Mini rev3.3 | base 8, support 3, nest 3, cable bar 8 | none: the FC is tested through its USB-C and ESC plug; 2 board pockets |
 | `FC-30/` | OpenFC-Lite rev3.3 | base 8, support 3, nest 3, cable bar 8 | same, 2 board pockets |
-| `RX-LITE/`, `RX-LITE-UFL/`, `RX-MONO/`, `RX-GEMINI/` | OpenRX-Lite, -Lite-UFL, -Mono, -Gemini rev2 (test pads unchanged up to rev2.3) | base 8, pogo 8, support 3, nest 3, press 8 | 5 bottom pogo pins (RX, TX, 5V, GND, BOOT), one receiver per jig |
+| `RX-LITE-UFL/`, `RX-MONO/` | OpenRX-Lite-UFL, -Mono rev2 (test pads unchanged up to rev2.3) | base 8, pogo 8, support 3, nest 3, press 8 | 5 bottom pogo pins (RX, TX, 5V, GND, BOOT), one receiver per jig |
 
 Per station: `<station>_<plate>.svg` and `.dxf` (one per plate, cut and
 engrave layers), `<station>_contacts.csv` (every pogo pin, dowel and notch
@@ -74,9 +74,8 @@ which side goes down.
 
 | Jig | Side down | Mirrored | BOOT (TP5) | Note |
 |---|---|---|---|---|
-| RX-LITE, RX-LITE-UFL | F (face down) | yes | F pad 1.2 x 1.0 | TP4 and TP5 pins pushed apart inside their pads for 0.44 mm acrylic; U.FL faces down into the support window |
+| RX-LITE-UFL | F (face down) | yes | F pad 1.2 x 1.0 | TP4 and TP5 pins pushed apart inside their pads for 0.44 mm acrylic; U.FL faces down into the support window |
 | RX-MONO | B | no | B pad 1.0 x 1.3 | same push, 0.45 mm |
-| RX-GEMINI | F (face down) | yes | F round 1.5 mm | TP5 is missing from the positions file and is taken from the board |
 
 ```
    ===o=======+=======o===  PRESS 8 mm on bushings, 3 mm foam pad (outline + 2 mm) under it

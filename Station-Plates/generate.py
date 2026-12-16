@@ -96,10 +96,8 @@ STATIONS = {
     "ESC-30": {"kind": "esc", "sku": "OpenESC-30x30", "rev": "rev3.3", "contact_fp": "4in1ESC30x30"},
     "FC-20": {"kind": "fc", "sku": "OpenFC-Lite-Mini", "rev": "rev3.3"},
     "FC-30": {"kind": "fc", "sku": "OpenFC-Lite", "rev": "rev3.3"},
-    "RX-LITE": {"kind": "rx", "sku": "OpenRX-Lite", "rev": "rev2"},
     "RX-LITE-UFL": {"kind": "rx", "sku": "OpenRX-Lite-UFL", "rev": "rev2"},
     "RX-MONO": {"kind": "rx", "sku": "OpenRX-Mono", "rev": "rev2"},
-    "RX-GEMINI": {"kind": "rx", "sku": "OpenRX-Gemini", "rev": "rev2"},
 }
 
 
