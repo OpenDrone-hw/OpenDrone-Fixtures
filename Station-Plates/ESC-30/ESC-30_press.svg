@@ -7,20 +7,23 @@
 <circle cx="12" cy="12" r="7.5"/>
 <circle cx="102" cy="102" r="7.5"/>
 <circle cx="102" cy="12" r="7.5"/>
-<circle cx="52.293" cy="61.45" r="0.85"/>
-<circle cx="52.233" cy="52.36" r="0.85"/>
-<circle cx="61.693" cy="55.03" r="0.85"/>
-<circle cx="54.833" cy="61.45" r="0.85"/>
-<circle cx="54.773" cy="52.36" r="0.85"/>
-<circle cx="59.153" cy="55.03" r="0.85"/>
-<circle cx="61.763" cy="45.37" r="0.85"/>
-<circle cx="59.223" cy="45.37" r="0.85"/>
-<circle cx="72.25" cy="40.55" r="2.4"/>
-<circle cx="72.25" cy="71.05" r="2.4"/>
-<circle cx="41.75" cy="40.55" r="2.4"/>
-<circle cx="41.75" cy="71.05" r="2.4"/>
+<circle cx="52.293" cy="60.65" r="0.7"/>
+<circle cx="52.233" cy="51.56" r="0.7"/>
+<circle cx="61.693" cy="54.23" r="0.7"/>
+<circle cx="54.833" cy="60.65" r="0.7"/>
+<circle cx="54.773" cy="51.56" r="0.7"/>
+<circle cx="59.153" cy="54.23" r="0.7"/>
+<circle cx="61.763" cy="44.57" r="0.7"/>
+<circle cx="59.223" cy="44.57" r="0.7"/>
+<circle cx="72.25" cy="39.75" r="2.4"/>
+<circle cx="72.25" cy="70.25" r="2.4"/>
+<circle cx="41.75" cy="39.75" r="2.4"/>
+<circle cx="41.75" cy="70.25" r="2.4"/>
+</g><g fill="none" stroke="#0000ff" stroke-width="0.1">
+<line x1="55.5" y1="57" x2="58.5" y2="57"/>
+<line x1="57" y1="58.5" x2="57" y2="55.5"/>
 </g><g fill="#0000ff" font-family="sans-serif">
-<text x="54" y="58" font-size="2">+ clamp</text>
+<text x="54" y="76.25" font-size="2">clamp</text>
 <text x="28" y="10" font-size="3">ESC-30 press</text>
-<text x="28" y="108" font-size="2.2">OpenESC-30x30 rev3.3 src d5994feb t=8 mm, view from above</text>
+<text x="28" y="108" font-size="2.2">OpenESC-30x30 rev3.4 src 08bbc090 t=8 mm, view from above</text>
 </g></svg>

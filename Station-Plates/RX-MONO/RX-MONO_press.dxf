@@ -101,17 +101,41 @@ CUT
 40
 7.5
 0
+LINE
+8
+ENGRAVE
+10
+-1.5
+20
+0
+11
+1.5
+21
+0
+0
+LINE
+8
+ENGRAVE
+10
+0
+20
+-1.5
+11
+0
+21
+1.5
+0
 TEXT
 8
 ENGRAVE
 10
 -3
 20
--14.675
+-14.8
 40
 2
 1
-+ clamp
+clamp
 0
 TEXT
 8
@@ -135,7 +159,7 @@ ENGRAVE
 40
 2.2
 1
-OpenRX-Mono rev2 src d63ab303 t=8 mm, view from above
+OpenRX-Mono rev2.3 src 9da4aaad t=8 mm, view from above
 0
 ENDSEC
 0

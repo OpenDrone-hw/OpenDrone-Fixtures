@@ -11,12 +11,13 @@
 <circle cx="57" cy="102" r="2.15"/>
 <circle cx="102" cy="57" r="2.15"/>
 <circle cx="12" cy="57" r="2.15"/>
-<circle cx="53.195" cy="64.4" r="0.85"/>
-<circle cx="55.73" cy="64.4" r="0.85"/>
-<circle cx="58.27" cy="64.4" r="0.85"/>
-<circle cx="60.749" cy="64.4" r="0.85"/>
-<circle cx="61.306" cy="62.324" r="0.85"/>
+<circle cx="53.19" cy="64.55" r="0.7"/>
+<circle cx="55.73" cy="64.55" r="0.7"/>
+<circle cx="58.27" cy="64.55" r="0.7"/>
+<circle cx="60.81" cy="64.55" r="0.7"/>
+<circle cx="61.25" cy="62.7" r="0.7"/>
+</g><g fill="none" stroke="#0000ff" stroke-width="0.1">
 </g><g fill="#0000ff" font-family="sans-serif">
 <text x="28" y="10" font-size="3">RX-MONO pogo</text>
-<text x="28" y="108" font-size="2.2">OpenRX-Mono rev2 src d63ab303 t=8 mm, view from above</text>
+<text x="28" y="108" font-size="2.2">OpenRX-Mono rev2.3 src 9da4aaad t=8 mm, view from above</text>
 </g></svg>
