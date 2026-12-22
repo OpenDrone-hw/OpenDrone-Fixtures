@@ -5,13 +5,13 @@ product. Generated from the released board revision, so a new board revision
 is a rerun, not a redraw. Not a KiCad project. Stations: one per design
 (ESC, FC and RX).
 
-| Station | DUT | Plates (thickness) | Contacts |
+| Station | Fits | Plates (thickness) | Contacts |
 |---|---|---|---|
-| `ESC-20/` | [OpenESC-20x20](https://github.com/OpenDrone-hw/OpenESC-20x20) rev3.3 | base 8, pogo 8, nest 3, press 8 | 23 bottom pogo pins on the contact face, 8 SWD pogo pins in the press plate, 4 locating dowels |
-| `ESC-30/` | [OpenESC-30x30](https://github.com/OpenDrone-hw/OpenESC-30x30) rev3.3 | base 8, pogo 8, nest 3, press 8 | same layout, its own pad map |
+| `ESC-20/` | [OpenESC-20x20](https://github.com/OpenDrone-hw/OpenESC-20x20) rev3.3 and rev3.3.1 | base 8, pogo 8, nest 3, press 8 | 23 bottom pogo pins on the contact face, 8 SWD pogo pins in the press plate, 4 locating dowels |
+| `ESC-30/` | [OpenESC-30x30](https://github.com/OpenDrone-hw/OpenESC-30x30) rev3.3 and rev3.3.1 | base 8, pogo 8, nest 3, press 8 | same layout, its own pad map |
 | `FC-20/` | OpenFC-Lite-Mini rev3.3 | base 8, support 3, nest 3, cable bar 8 | none: the FC is tested through its USB-C and ESC plug; 2 board pockets |
 | `FC-30/` | OpenFC-Lite rev3.3 | base 8, support 3, nest 3, cable bar 8 | same, 2 board pockets |
-| `RX-LITE-UFL/`, `RX-MONO/` | OpenRX-Lite-UFL, -Mono rev2 (test pads unchanged up to rev2.3) | base 8, pogo 8, support 3, nest 3, press 8 | 5 bottom pogo pins (RX, TX, 5V, GND, BOOT), one receiver per jig |
+| `RX-LITE-UFL/`, `RX-MONO/` | OpenRX-Lite-UFL rev2 to rev2.3, OpenRX-Mono rev2 to rev2.2 | base 8, pogo 8, support 3, nest 3, press 8 | 5 bottom pogo pins (RX, TX, 5V, GND, BOOT), one receiver per jig |
 
 Per station: `<station>_<plate>.svg` and `.dxf` (one per plate, cut and
 engrave layers), `<station>_contacts.csv` (every pogo pin, dowel and notch
