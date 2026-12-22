@@ -1,7 +1,7 @@
 {
- "board_bbox_mm": [
-  42.021,
-  42.9
+ "board_mm": [
+  44.419,
+  44.9
  ],
  "generated_by": "Station-Plates/generate.py",
  "min_web_mm": {
@@ -10,14 +10,14 @@
     "signal +BATT",
     "signal GND"
    ],
-   "web": 0.8
+   "web": 0.4
   },
   "press": {
    "between": [
     "SWD TP1",
     "SWD TP4"
    ],
-   "web": 0.84
+   "web": 1.14
   }
  },
  "params": {
@@ -31,6 +31,7 @@
   "fc_usb_notch_w": 13.0,
   "kerf": 0.0,
   "margin": 30.0,
+  "min_wall": 0.5,
   "min_web": 0.4,
   "phase_hole": 2.0,
   "plate_min": 110.0,
@@ -42,14 +43,14 @@
   "rx_edge_inset": 0.25,
   "rx_hole_clear": 0.1,
   "rx_part_clear": 0.3,
-  "rx_pin_hole": 1.7,
+  "rx_pin_hole": 1.4,
   "rx_pocket_clearance": 0.1,
   "rx_support_t": 3.0,
-  "rx_tip_r": 0.35,
-  "signal_hole": 1.7,
+  "signal_hole": 1.4,
   "stack_screw_d": 4.3,
   "stack_screw_inset": 10.0,
-  "swd_hole": 1.7,
+  "swd_hole": 1.4,
+  "tip_r": 0.35,
   "wire_window": 6.0
  },
  "plates": [
@@ -90,15 +91,13 @@
    "thickness_mm": 8
   }
  ],
- "positions_csv": "boards/OpenESC-30x30/rev3.3/OpenESC-30x30-rev3.3_positions.csv",
- "revision": "rev3.3",
+ "revision": "rev3.4",
  "sku": "OpenESC-30x30",
  "source": {
-  "commit": "d5994feb9f41ab15a6026ea8c63f8e6195687347",
+  "commit": "08bbc090f69531da435ef746a1d72a723958683f",
   "dirty": false,
   "path": "hardware/4in1.kicad_pcb",
   "repository": "OpenDrone/hardware/OpenESC-30x30"
  },
- "station": "ESC-30",
- "tp_csv_vs_board_mm": 0.0
+ "station": "ESC-30"
 }

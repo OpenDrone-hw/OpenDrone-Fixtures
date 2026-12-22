@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
 """Factory test-station plates: laser-cut acrylic generator (KiCad's Python).
 
-Reads the released board revision of each station's DUT and writes laser-cut
-SVG and DXF plates plus a contacts table:
+Reads the released board of each station's DUT and writes laser-cut SVG and DXF
+plates plus a contacts table. Nothing about the board is typed here:
 
-- test pads (TP*) from the production pack's positions CSV,
-  `production/boards/<SKU>/<rev>/<SKU>-<rev>_positions.csv`;
-- the board outline, mount holes, contact-face pads and bottom-side parts from
-  the pcbnew API on the source board at the commit named in the pack's
-  `SOURCE.json` (read with `git show` into a temporary file; the KiCad file in
-  the board repository is never written).
+- the revision is the newest release folder in `production/boards/<SKU>/`, and
+  its `SOURCE.json` names the commit; the run stops when the board repository
+  has no release tag of that revision on that commit;
+- the outline, mount holes, contact pads, test pads (TP*) and bottom-side parts
+  come from the pcbnew API on the board at that commit (read with `git show`
+  into a temporary file; the KiCad file in the board repository is never
+  written).
 
-The TP positions in the CSV are cross-checked against the board and the run
-stops if they disagree by more than 0.05 mm.
+Every pin lands on exposed copper: pad copper inside the board outline, minus
+its holes. The run fails when a pin has less than `tip_r` of copper around it.
 
 Run with KiCad's bundled Python (KPY in the repository AGENTS.md):
 
     $KPY Station-Plates/generate.py                 # all stations
     $KPY Station-Plates/generate.py ESC-20          # one station
-    $KPY Station-Plates/generate.py --set swd_hole=1.4 --set kerf=0.08
+    $KPY Station-Plates/generate.py --set swd_hole=1.45 --set kerf=0.08
 
 Frame: every plate is drawn as seen from ABOVE the assembled station, origin
 at the board centre, Y up. An ESC lies face down (its contact face, KiCad
@@ -31,6 +32,7 @@ import csv
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -53,8 +55,9 @@ def set_workspace(root):
 # ---------------------------------------------------------------- parameters
 # All lengths in mm. Hole sizes are nominal; set `kerf` to the laser's kerf so
 # a hole cut at d - kerf comes out at d. Pogo receptacle press-fit holes MUST be
-# checked against the datasheet of the pin actually bought (the plan names
-# P100 / P75 class pins; their receptacle outer diameters vary by vendor).
+# checked against the datasheet of the pin actually bought. P75 class (75 mil)
+# receptacles want 1.35 to 1.45 mm (QA Technology 075-25: 1.4 drill, Smiths
+# R-075: 1.45); P100 class (100 mil) ones 1.7 to 2.05 mm by vendor.
 P = {
     "kerf": 0.0,                 # subtracted from every hole diameter, added to every pocket
     "pocket_clearance": 0.15,    # board outline to nest pocket wall
@@ -69,9 +72,11 @@ P = {
     "power_pins_per_pad": 2,     # BATT+ and GND solder pads: pins per pad
     "power_hole": 2.0,           # P100-class receptacle hole (verify)
     "phase_hole": 2.0,           # P100-class receptacle hole (verify)
-    "signal_hole": 1.7,          # P75-class receptacle hole (verify), signal row
-    "swd_hole": 1.7,             # P75-class receptacle hole (verify), press plate
+    "signal_hole": 1.4,          # P75-class receptacle hole (verify), signal row
+    "swd_hole": 1.4,             # P75-class receptacle hole (verify), press plate
     "min_web": 0.4,              # acrylic left between two pogo holes
+    "min_wall": 0.5,             # thinner acrylic between or inside cut-outs is cut away
+    "tip_r": 0.35,               # copper kept around a pin's landing point
     "dowel_under": 0.2,          # locating dowel = mount drill - this
     "dowel_clear": 1.0,          # press-plate hole over a dowel tip = dowel + this
     "wire_window": 6.0,          # base-plate window around the board bbox, for pogo tails
@@ -82,22 +87,21 @@ P = {
     "fc_part_clear": 0.5,        # around bottom-side parts in the support window
     "fc_usb_notch_w": 13.0,      # USB-C plug overmould width
     # RX jig (one receiver, face down; founder 12 Nov: simple jig per design)
-    "rx_pin_hole": 1.7,          # P75-class receptacle hole (verify)
+    "rx_pin_hole": 1.4,          # P75-class receptacle hole (verify)
     "rx_edge_inset": 0.25,       # pin landing kept this far inside the board edge
-    "rx_hole_clear": 0.1,
-    "rx_tip_r": 0.35,            # pogo tip radius kept on the pad when a pin is moved off centre        # landing kept this far off a castellation's half hole
+    "rx_hole_clear": 0.1,        # landing kept this far off a castellation's half hole
     "rx_part_clear": 0.3,        # around parts in the support and press windows
     "rx_support_t": 3.0,         # support plate: at least the tallest down-facing part (U.FL on Lite-UFL)
     "rx_pocket_clearance": 0.1,  # the pocket wall locates the castellated edge over the pin row
 }
 
 STATIONS = {
-    "ESC-20": {"kind": "esc", "sku": "OpenESC-20x20", "rev": "rev3.3", "contact_fp": "4in1ESC"},
-    "ESC-30": {"kind": "esc", "sku": "OpenESC-30x30", "rev": "rev3.3", "contact_fp": "4in1ESC30x30"},
-    "FC-20": {"kind": "fc", "sku": "OpenFC-Lite-Mini", "rev": "rev3.3"},
-    "FC-30": {"kind": "fc", "sku": "OpenFC-Lite", "rev": "rev3.3"},
-    "RX-LITE-UFL": {"kind": "rx", "sku": "OpenRX-Lite-UFL", "rev": "rev2"},
-    "RX-MONO": {"kind": "rx", "sku": "OpenRX-Mono", "rev": "rev2"},
+    "ESC-20": {"kind": "esc", "sku": "OpenESC-20x20", "contact_fp": "4in1ESC"},
+    "ESC-30": {"kind": "esc", "sku": "OpenESC-30x30", "contact_fp": "4in1ESC30x30"},
+    "FC-20": {"kind": "fc", "sku": "OpenFC-Lite-Mini"},
+    "FC-30": {"kind": "fc", "sku": "OpenFC-Lite"},
+    "RX-LITE-UFL": {"kind": "rx", "sku": "OpenRX-Lite-UFL"},
+    "RX-MONO": {"kind": "rx", "sku": "OpenRX-Mono"},
 }
 
 
@@ -106,16 +110,24 @@ def mm(v):
 
 
 # ------------------------------------------------------------------- sources
-def load_pack(sku, rev):
-    d = os.path.join(PRODUCTION, "boards", sku, rev)
-    src = json.load(open(os.path.join(d, "SOURCE.json")))["source"]
-    positions = os.path.join(d, "%s-%s_positions.csv" % (sku, rev))
-    return d, src, positions
+def load_pack(sku):
+    """Newest released revision of a board and its source commit."""
+    d = os.path.join(PRODUCTION, "boards", sku)
+    revs = [r for r in os.listdir(d) if re.fullmatch(r"rev[0-9.]+", r)]
+    rev = max(revs, key=lambda r: [int(n) for n in r[3:].split(".")])
+    src = json.load(open(os.path.join(d, rev, "SOURCE.json")))["source"]
+    tags = subprocess.check_output(["git", "-C", board_repo(src), "tag", "--points-at", src["commit"]], text=True).split()
+    if rev not in [".".join(t.split(".")[:2]) for t in tags]:   # rev3.3.1 is a parts change on the rev3.3 layout
+        sys.exit("%s %s: commit %s carries no such release tag; fetch the tags of the board repository" % (sku, rev, src["commit"][:8]))
+    return rev, src
+
+
+def board_repo(src):
+    return os.path.join(HW, os.path.basename(src["repository"]))
 
 
 def load_board(src):
-    repo = os.path.join(HW, os.path.basename(src["repository"]))
-    blob = subprocess.check_output(["git", "-C", repo, "show", "%s:%s" % (src["commit"], src["path"])])
+    blob = subprocess.check_output(["git", "-C", board_repo(src), "show", "%s:%s" % (src["commit"], src["path"])])
     tmp = tempfile.NamedTemporaryFile(suffix=".kicad_pcb", delete=False)
     tmp.write(blob)
     tmp.close()
@@ -125,27 +137,11 @@ def load_board(src):
         os.unlink(tmp.name)
 
 
-def read_tps(positions):
-    out = {}
-    with open(positions, encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            if row["Designator"].startswith("TP"):
-                out[row["Designator"]] = (float(row["Mid X"]), -float(row["Mid Y"]), row["Layer"])
-    return out
-
-
-def check_tps(board, tps):
-    """CSV vs board: both in KiCad coordinates (CSV Y is negated KiCad Y)."""
-    worst = 0.0
-    for fp in board.GetFootprints():
-        ref = fp.GetReference()
-        if ref in tps:
-            x, y, _ = tps[ref]
-            p = fp.GetPosition()
-            worst = max(worst, math.hypot(mm(p.x) - x, mm(p.y) - y))
-    if worst > 0.05:
-        sys.exit("positions CSV and board disagree by %.3f mm on a TP: wrong pack or source" % worst)
-    return worst
+def read_tps(board):
+    """Test pads TP*: {ref: (x, y, layer, pads)} in KiCad mm."""
+    return {fp.GetReference(): (mm(fp.GetPosition().x), mm(fp.GetPosition().y),
+                                "bottom" if fp.GetLayer() == pcbnew.B_Cu else "top", list(fp.Pads()))
+            for fp in board.GetFootprints() if fp.GetReference().startswith("TP")}
 
 
 def outline_set(board):
@@ -155,13 +151,25 @@ def outline_set(board):
     return ps
 
 
+def board_box(board):
+    """Centre and size of the board: the outline itself, not its drawn line."""
+    bb = outline_set(board).BBox()
+    return mm(bb.GetCenter().x), mm(bb.GetCenter().y), mm(bb.GetWidth()), mm(bb.GetHeight())
+
+
 def poly_points(ps):
-    """Every outline and hole of a SHAPE_POLY_SET as point lists (KiCad mm)."""
+    """Every outline and hole of a SHAPE_POLY_SET as point lists (KiCad mm), points
+    closer than 0.01 mm to the one before left out."""
     out = []
     for i in range(ps.OutlineCount()):
         chains = [ps.Outline(i)] + [ps.Hole(i, j) for j in range(ps.HoleCount(i))]
         for ch in chains:
-            out.append([(mm(ch.CPoint(k).x), mm(ch.CPoint(k).y)) for k in range(ch.PointCount())])
+            pts = []
+            for k in range(ch.PointCount()):
+                pt = (mm(ch.CPoint(k).x), mm(ch.CPoint(k).y))
+                if not pts or math.dist(pt, pts[-1]) >= 0.01:
+                    pts.append(pt)
+            out.append(pts)
     return out
 
 
@@ -169,6 +177,58 @@ def inflate(ps, d):
     q = pcbnew.SHAPE_POLY_SET(ps)
     q.Inflate(pcbnew.FromMM(d), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, pcbnew.FromMM(0.005))
     return q
+
+
+def cut_thin(ps):
+    """Cut-outs without the slivers of acrylic a laser cannot leave standing and
+    without loose pieces inside a cut-out. Only ever makes a cut-out larger, so
+    every clearance stays."""
+    q = inflate(inflate(ps, P["min_wall"] / 2), -P["min_wall"] / 2)
+    q.Simplify()
+    out = pcbnew.SHAPE_POLY_SET()
+    for i in range(q.OutlineCount()):
+        out.AddOutline(q.Outline(i))
+    out.Simplify()
+    return out
+
+
+def copper(board, pads, layer):
+    """Exposed copper of a contact: its pads inside the board outline, minus the
+    holes a pin tip can drop into. Edge pads are drawn past the outline, so the
+    middle of the drawn pad is not the middle of the copper on the board."""
+    ps = pcbnew.SHAPE_POLY_SET()
+    for pd in pads:
+        pd.TransformShapeToPolygon(ps, layer, 0, pcbnew.FromMM(0.005), pcbnew.ERROR_INSIDE)
+    ps.Simplify()
+    ps.BooleanIntersection(outline_set(board))
+    holes = pcbnew.SHAPE_POLY_SET()
+    for pd in pads:
+        if mm(pd.GetDrillSizeX()) > 2 * P["tip_r"]:
+            pd.TransformHoleToPolygon(holes, 0, pcbnew.FromMM(0.005), pcbnew.ERROR_OUTSIDE)
+    ps.BooleanSubtract(holes)
+    return ps
+
+
+def pad_margin(ps, x, y):
+    """Copper around a point, in mm: distance to the nearest copper edge,
+    negative off the copper."""
+    best = 1e9
+    for ch in poly_points(ps):
+        for (ax, ay), (bx, by) in zip(ch, ch[1:] + ch[:1]):
+            dx, dy = bx - ax, by - ay
+            l2 = dx * dx + dy * dy
+            t = min(max(((x - ax) * dx + (y - ay) * dy) / l2, 0), 1) if l2 else 0
+            best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy))
+    return best if ps.Contains(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))) else -best
+
+
+def landing(ps, x0, y0, x1, y1, r):
+    """Point nearest the middle of the box with `r` of copper around it, or the
+    point with the most copper when the pad is too small for that."""
+    cx, cy, step = (x0 + x1) / 2, (y0 + y1) / 2, 0.1
+    nx, ny = int((x1 - x0) / 2 / step), int((y1 - y0) / 2 / step)
+    pts = [(cx + i * step, cy + j * step) for i in range(-nx, nx + 1) for j in range(-ny, ny + 1)]
+    return min(pts, key=lambda p: (-round(min(pad_margin(ps, *p), r), 2), math.hypot(p[0] - cx, p[1] - cy)))
 
 
 def rect_set(x0, y0, x1, y1):
@@ -186,6 +246,7 @@ class Plate:
         self.polys = []    # cut contours (closed point lists, plate mm, Y up)
         self.holes = []    # (x, y, d, label)
         self.text = []     # (x, y, size, string) engraved
+        self.marks = []    # (x, y, half length) engraved cross
         self.custom_outer = False  # True: polys already hold the outer contour
 
     def hole(self, x, y, d, label):
@@ -239,62 +300,50 @@ def label(plate, station, rev, src):
 
 # ------------------------------------------------------------------ ESC
 def esc_contacts(board, contact_fp):
-    """Pogo targets on the contact face (KiCad F.Cu) from the contact footprint."""
+    """Pogo targets on the contact face (KiCad F.Cu) from the contact footprint:
+    (pad number, net, kind, x, y, hole, copper margin)."""
     fp = [f for f in board.GetFootprints() if str(f.GetFPID().GetLibItemName()) == contact_fp]
     if len(fp) != 1:
         sys.exit("contact footprint %s not found exactly once" % contact_fp)
     groups, mounts = {}, []
     for pd in fp[0].Pads():
-        bb = pd.GetBoundingBox()
-        box = (mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom()))
         if pd.GetDrillSizeX() >= pcbnew.FromMM(2.0):
             mounts.append((mm(pd.GetPosition().x), mm(pd.GetPosition().y), mm(pd.GetDrillSizeX())))
-            continue
-        g = groups.setdefault(pd.GetNumber(), {"net": pd.GetNetname(), "boxes": [], "drill": []})
-        g["boxes"].append(box)
-        if pd.GetDrillSizeX() > 0:
-            g["drill"].append((mm(pd.GetPosition().x), mm(pd.GetPosition().y), mm(pd.GetDrillSizeX())))
-    pins = []
-    for num, g in sorted(groups.items(), key=lambda kv: int(kv[0])):
-        x0 = min(b[0] for b in g["boxes"]); y0 = min(b[1] for b in g["boxes"])
-        x1 = max(b[2] for b in g["boxes"]); y1 = max(b[3] for b in g["boxes"])
-        w, h = x1 - x0, y1 - y0
-        net = g["net"]
-        if net.startswith("unconnected"):
-            continue
-        area = w * h
-        if area >= 20:   # BATT+ / GND solder pads: several pins along the long axis
-            kind = "power"
+        elif not pd.GetNetname().startswith("unconnected"):
+            groups.setdefault(int(pd.GetNumber()), []).append(pd)
+    pins, row = [], []
+    for num, pads in sorted(groups.items()):
+        net = pads[0].GetNetname()
+        cu = copper(board, pads, pcbnew.F_Cu)
+        bb = cu.BBox()
+        x0, y0, x1, y1 = mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom())
+        if "Motor" in net:
+            kind, hole, boxes = "phase", P["phase_hole"], [(x0, y0, x1, y1)]
+        elif cu.Area() >= 1e13:   # 10 mm2: BATT+ / GND solder pads, several pins side by side
             n = int(P["power_pins_per_pad"])
-            long_x = w >= h
-            L = w if long_x else h
-            step = (L - 5.0) / max(n - 1, 1)
-            for i in range(n):
-                o = -((L - 5.0) / 2) + i * step if n > 1 else 0
-                px = (x0 + x1) / 2 + (o if long_x else 0)
-                py = (y0 + y1) / 2 + (0 if long_x else o)
-                pins.append((num, net, kind, px, py, P["power_hole"], (w, h)))
+            w = (x1 - x0) / n
+            kind, hole, boxes = "power", P["power_hole"], [(x0 + i * w, y0, x0 + (i + 1) * w, y1) for i in range(n)]
         else:
-            kind = "phase" if "Motor" in net else "signal"
-            hole = P["phase_hole"] if kind == "phase" else P["signal_hole"]
-            pins.append((num, net, kind, (x0 + x1) / 2, (y0 + y1) / 2, hole, (w, h)))
-    stagger(pins)
-    return pins, mounts
+            row.append((num, net, cu, (x0 + x1) / 2, y0, y1))
+            continue
+        for box in boxes:
+            x, y = landing(cu, *box, hole / 2)
+            pins.append((num, net, kind, x, y, hole, pad_margin(cu, x, y)))
+    return sorted(pins + signal_row(row)), mounts
 
 
-def stagger(pins):
-    """Signal row pads sit at 1.5 mm pitch: closer than two receptacles. Offset
-    every other pin along its pad's long axis, staying 1 mm inside the pad."""
-    sig = sorted([i for i, p in enumerate(pins) if p[2] == "signal"], key=lambda i: (round(pins[i][4], 1), pins[i][3]))
-    for k, i in enumerate(sig):
-        num, net, kind, x, y, d, (w, h) = pins[i]
-        room = (max(w, h) / 2) - 1.0
-        o = room if k % 2 else -room
-        if h >= w:
-            y += o
-        else:
-            x += o
-        pins[i] = (num, net, kind, x, y, d, (w, h))
+def signal_row(row):
+    """Signal pads sit at 1.5 mm pitch: closer than two receptacles. Offset
+    every other pin along the pads by what `min_web` needs, with the same
+    copper margin at both ends of the pad."""
+    d = P["signal_hole"]
+    pitch = min(b[3] - a[3] for a, b in zip(row, row[1:]))
+    dy = math.sqrt(max((d + P["min_web"]) ** 2 - pitch ** 2, 0))
+    y0, y1 = max(r[4] for r in row), min(r[5] for r in row)
+    at = lambda k, y: y + (dy / 2 if k % 2 else -dy / 2)
+    worst = lambda y: min(pad_margin(r[2], r[3], at(k, y)) for k, r in enumerate(row))
+    y = max((y0 + i * 0.01 for i in range(int((y1 - y0) / 0.01) + 1)), key=lambda v: round(worst(v), 3))
+    return [(r[0], r[1], "signal", r[3], at(k, y), d, pad_margin(r[2], r[3], at(k, y))) for k, r in enumerate(row)]
 
 
 def min_web(holes):
@@ -308,9 +357,8 @@ def min_web(holes):
     return worst
 
 
-def build_esc(station, cfg, board, tps, src):
-    bb = board.GetBoardEdgesBoundingBox()
-    cx, cy, bw, bh = mm(bb.GetCenter().x), mm(bb.GetCenter().y), mm(bb.GetWidth()), mm(bb.GetHeight())
+def build_esc(station, cfg, rev, board, tps, src):
+    cx, cy, bw, bh = board_box(board)
     f = Frame(cx, cy, True)
     w, h = plate_size(bw, bh)
     pins, mounts = esc_contacts(board, cfg["contact_fp"])
@@ -326,42 +374,44 @@ def build_esc(station, cfg, board, tps, src):
     pogo = Plate("pogo", 8, w, h, "Bottom pogo plate: spring pins up into the ESC's contact face; dowels locate the board")
     rods(pogo, P["rod_d"] + 0.1, "guide rod, slide fit")
     stack_screws(pogo)
-    for num, net, kind, x, y, d, _ in pins:
+    for num, net, kind, x, y, d, margin in pins:
         px, py = f(x, y)
         variant = "long (GND first)" if net == "GND" and kind in ("power", "signal") else "standard"
         pogo.hole(px, py, d, "%s %s" % (kind, net))
-        rows.append(("pogo", kind, "U pad %s" % num, net, variant, px, py, d))
+        rows.append(("pogo", kind, "U pad %s" % num, net, variant, px, py, d, margin))
     dowel = None
     for x, y, drill in mounts:
         dowel = drill - P["dowel_under"]
         px, py = f(x, y)
         pogo.hole(px, py, dowel, "locating dowel")
-        rows.append(("pogo", "dowel", "mount hole", "GND", "dowel %.1f + stop spacer" % dowel, px, py, dowel))
+        rows.append(("pogo", "dowel", "mount hole", "GND", "dowel %.1f + stop spacer" % dowel, px, py, dowel, None))
 
     nest = Plate("nest", 3, w, h, "Nest: board pocket, loading guide; thickness = stop spacer + 1 mm (see README)")
     rods(nest, P["rod_d"] + 0.1, "guide rod, slide fit")
     stack_screws(nest)
-    pocket = inflate(outline_set(board), P["pocket_clearance"] + P["kerf"] / 2)
+    pocket = cut_thin(inflate(outline_set(board), P["pocket_clearance"] + P["kerf"] / 2))
     for ch in poly_points(pocket):
         nest.polys.append(f.pts(ch))
 
     press = Plate("press", 8, w, h, "Press plate: rides on bushings, carries the SWD pogo pins onto the MCU face")
     rods(press, P["bushing_d"], "linear bushing")
     for ref in sorted(tps, key=lambda r: int(r[2:])):
-        x, y, layer = tps[ref]
+        x, y, layer, pads = tps[ref]
         if layer != "bottom":
             sys.exit("%s is on %s: an ESC TP is expected on the MCU face (bottom)" % (ref, layer))
         px, py = f(x, y)
         press.hole(px, py, P["swd_hole"], "SWD %s" % ref)
-        rows.append(("press", "swd", ref, "SWD", "standard", px, py, P["swd_hole"]))
+        rows.append(("press", "swd", ref, "SWD", "standard", px, py, P["swd_hole"],
+                     pad_margin(copper(board, pads, pcbnew.B_Cu), x, y)))
     for x, y, drill in mounts:
         px, py = f(x, y)
         press.hole(px, py, dowel + P["dowel_clear"], "dowel tip clearance")
-    press.text.append((-3, -1, 2.0, "+ clamp"))
+    press.marks.append((0, 0, 1.5))
+    press.text.append((-3, min(y for _, y, _, _ in press.holes if abs(y) < bh / 2) - 6, 2.0, "clamp"))
 
     plates = [base, pogo, nest, press]
     for pl in plates:
-        label(pl, station, cfg["rev"], src)
+        label(pl, station, rev, src)
     checks = {"pogo": min_web([h_ for h_ in pogo.holes if "stack" not in h_[3] and "rod" not in h_[3]]),
               "press": min_web([h_ for h_ in press.holes if "SWD" in h_[3]])}
     return plates, rows, checks, (bw, bh)
@@ -383,14 +433,13 @@ def cut_plate(plate, chains):
     edge becomes an open notch in the outer contour."""
     w, h = plate.w / 2, plate.h / 2
     ps = rect_set(-w, -h, w, h)
-    ps.BooleanSubtract(chains_to_set(chains))
+    ps.BooleanSubtract(cut_thin(chains_to_set(chains)))
     plate.custom_outer = True
     plate.polys.extend(poly_points(ps))
 
 
-def build_fc(station, cfg, board, tps, src):
-    bb = board.GetBoardEdgesBoundingBox()
-    cx, cy, bw, bh = mm(bb.GetCenter().x), mm(bb.GetCenter().y), mm(bb.GetWidth()), mm(bb.GetHeight())
+def build_fc(station, cfg, rev, board, tps, src):
+    cx, cy, bw, bh = board_box(board)
     outline = outline_set(board)
 
     # Bottom-side parts the support ledge must clear, and the USB plug notch.
@@ -411,7 +460,7 @@ def build_fc(station, cfg, board, tps, src):
     if usb:
         p = usb.GetPosition()
         ux, uy = mm(p.x), mm(p.y)
-        bx0, by0, bx1, by1 = mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom())
+        bx0, by0, bx1, by1 = cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2
         d = {"left": ux - bx0, "right": bx1 - ux, "top": uy - by0, "bottom": by1 - uy}
         side = min(d, key=d.get)
         nw = P["fc_usb_notch_w"] / 2
@@ -422,7 +471,7 @@ def build_fc(station, cfg, board, tps, src):
         pocket.BooleanAdd(rect_set(*notch))
         f0 = Frame(cx, cy, False)
         ux_, uy_ = f0(ux, uy)
-        rows.append(("support+nest", "usb notch", usb.GetReference(), "", "opens %s" % side, ux_, uy_, P["fc_usb_notch_w"]))
+        rows.append(("support+nest", "usb notch", usb.GetReference(), "", "opens %s" % side, ux_, uy_, P["fc_usb_notch_w"], None))
 
     # Slots side by side across the notch direction, so no notch crosses another slot.
     n = int(P["fc_slots"])
@@ -448,10 +497,10 @@ def build_fc(station, cfg, board, tps, src):
         sup_chains += [shift(ch) for ch in poly_points(window)]
         nest_chains += [shift(ch) for ch in poly_points(pocket)]
         tx = ox - 4 if across_x else ox + bw / 2 + 3
-        ty = oy + bh / 2 + 4 if across_x else oy
+        ty = oy + bh / 2 + 4 if across_x else oy + bh / 2 - 3   # clear of the USB notch
         for pl in (support, nest):
             pl.text.append((tx, ty, 3.0, "SLOT %d" % (i + 1)))
-        rows.append(("nest", "pocket", "slot %d" % (i + 1), "", "outline + %.2f" % P["pocket_clearance"], ox, oy, 0.0))
+        rows.append(("nest", "pocket", "slot %d" % (i + 1), "", "outline + %.2f" % P["pocket_clearance"], ox, oy, 0.0, None))
     cut_plate(support, sup_chains)
     cut_plate(nest, nest_chains)
 
@@ -460,14 +509,13 @@ def build_fc(station, cfg, board, tps, src):
         clampbar.hole(x, 0, P["stack_screw_d"], "M4")
     plates = [base, support, nest, clampbar]
     for pl in plates:
-        label(pl, station, cfg["rev"], src)
+        label(pl, station, rev, src)
     return plates, rows, {}, (bw, bh)
 
 
 # ------------------------------------------------------------------ RX
 def rx_targets(board):
-    """Every TP* pad from the board (the positions file may leave one out, as
-    Gemini's TP5), with a pin landing point on copper: the pad's box clipped to
+    """Every TP* pad with a pin landing point on copper: the pad's box clipped to
     the outline inset by `rx_edge_inset`, minus a castellation's half hole."""
     inner = inflate(outline_set(board), -P["rx_edge_inset"])
     out = []
@@ -495,7 +543,7 @@ def rx_targets(board):
 
 def spread(targets):
     """Two receptacles closer than hole + min_web (TP4 and TP5 on Lite and Mono):
-    move both apart inside their landing boxes, keeping `rx_tip_r` of pad
+    move both apart inside their landing boxes, keeping `tip_r` of pad
     around the tip. A castellation pin moves only along the edge."""
     need = P["rx_pin_hole"] + P["min_web"] + 0.05
     t = [list(x) for x in targets]
@@ -513,8 +561,8 @@ def spread(targets):
                     ox, oy = p_[7] if len(p_) > 7 else (p_[3], p_[4])
                     if len(p_) == 7:
                         p_.append((ox, oy))
-                    mx = max(p_[5] / 2 - P["rx_tip_r"], 0)
-                    my = 0 if p_[2] == "both" else max(p_[6] / 2 - P["rx_tip_r"], 0)
+                    mx = max(p_[5] / 2 - P["tip_r"], 0)
+                    my = 0 if p_[2] == "both" else max(p_[6] / 2 - P["tip_r"], 0)
                     nx = min(max(p_[3] + sgn * dx * k, ox - mx), ox + mx)
                     ny = min(max(p_[4] + sgn * dy * k, oy - my), oy + my)
                     if abs(nx - p_[3]) > 1e-6 or abs(ny - p_[4]) > 1e-6:
@@ -534,15 +582,14 @@ def part_boxes(board, layer, grow):
     return ps
 
 
-def build_rx(station, cfg, board, tps, src):
+def build_rx(station, cfg, rev, board, tps, src):
     """One receiver, every test pad down on spring pins from below. TP1-TP4 are
     castellations (both sides); the single-side BOOT pad TP5 decides which side
     goes down: F (Lite, Lite-UFL, Gemini: face down, mirrored) or B (Mono, F up,
     not mirrored). Down-facing parts sit in relief windows of the support plate.
     Parts cover both sides up to the edges, so the press plate carries a foam pad
     that presses the up-facing parts instead of a rim."""
-    bb = board.GetBoardEdgesBoundingBox()
-    cx, cy, bw, bh = mm(bb.GetCenter().x), mm(bb.GetCenter().y), mm(bb.GetWidth()), mm(bb.GetHeight())
+    cx, cy, bw, bh = board_box(board)
     targets = rx_targets(board)
     down_b = any(t[2] == "bottom" for t in targets)
     if down_b and any(t[2] == "top" for t in targets):
@@ -550,7 +597,6 @@ def build_rx(station, cfg, board, tps, src):
     down_layer, up_layer = (pcbnew.B_Cu, pcbnew.F_Cu) if down_b else (pcbnew.F_Cu, pcbnew.B_Cu)
     f = Frame(cx, cy, not down_b)
     w, h = plate_size(bw, bh)
-    missing = [t[0] for t in targets if t[0] not in tps]
     rows = []
     roles = {"U0RXD": "RX", "U0TXD": "TX", "+5V": "5V", "GND": "GND", "BOOT": "BOOT"}
 
@@ -584,23 +630,22 @@ def build_rx(station, cfg, board, tps, src):
     for ref, net, side, x, y, lw, lh in targets:
         px, py = f(x, y)
         r = role(net)
-        if True:
-            pogo.hole(px, py, P["rx_pin_hole"], "%s %s" % (ref, r))
-            c = P["rx_pin_hole"] / 2 + 0.3
-            sup_win.append([(px - c, py - c), (px + c, py - c), (px + c, py + c), (px - c, py + c)])
-            rows.append(("pogo", "pin", ref, r, "%s, %s side down, land %.2f x %.2f" % (
-                "castellation" if side == "both" else "pad", "B" if down_b else "F", lw, lh), px, py, P["rx_pin_hole"]))
+        pogo.hole(px, py, P["rx_pin_hole"], "%s %s" % (ref, r))
+        c = P["rx_pin_hole"] / 2 + 0.3
+        sup_win.append([(px - c, py - c), (px + c, py - c), (px + c, py + c), (px - c, py + c)])
+        rows.append(("pogo", "pin", ref, r, "%s, %s side down, land %.2f x %.2f" % (
+            "castellation" if side == "both" else "pad", "B" if down_b else "F", lw, lh), px, py, P["rx_pin_hole"],
+            pad_margin(copper(board, tps[ref][3], down_layer), x, y)))
     cut_plate(support, sup_win)
     pocket = inflate(outline_set(board), P["rx_pocket_clearance"] + P["kerf"] / 2)
     for ch in poly_points(pocket):
         nest.polys.append(f.pts(ch))
-    press.text.append((-3, -bh / 2 - 6, 2.0, "+ clamp"))
+    press.marks.append((0, 0, 1.5))
+    press.text.append((-3, -bh / 2 - 6, 2.0, "clamp"))
     plates = [base, pogo, support, nest, press]
     for pl in plates:
-        label(pl, station, cfg["rev"], src)
+        label(pl, station, rev, src)
     checks = {"pogo": min_web([hh for hh in pogo.holes if "stack" not in hh[3] and "rod" not in hh[3]])}
-    if missing:
-        print("  %s: %s not in the positions file, taken from the board" % (station, ", ".join(missing)))
     return plates, rows, checks, (bw, bh)
 
 
@@ -625,6 +670,11 @@ def write_svg(path, plate):
     for x, y, d, _ in plate.holes:
         cx_, cy_ = t(x, y)
         out.append('<circle cx="%s" cy="%s" r="%s"/>' % (cx_, cy_, fmt(d / 2)))
+    out.append('</g><g fill="none" stroke="#0000ff" stroke-width="0.1">')
+    for x, y, r in plate.marks:
+        for x0, y0, x1, y1 in ((x - r, y, x + r, y), (x, y - r, x, y + r)):
+            (a, b), (c, d) = t(x0, y0), t(x1, y1)
+            out.append('<line x1="%s" y1="%s" x2="%s" y2="%s"/>' % (a, b, c, d))
     out.append('</g><g fill="#0000ff" font-family="sans-serif">')
     for x, y, s, txt in plate.text:
         tx_, ty_ = t(x, y)
@@ -634,7 +684,7 @@ def write_svg(path, plate):
 
 
 def write_dxf(path, plate):
-    """DXF R12, layers CUT (lines, circles) and ENGRAVE (text)."""
+    """DXF R12, layers CUT (lines, circles) and ENGRAVE (lines, text)."""
     e = []
     for ch in plate.contours():
         for i in range(len(ch)):
@@ -642,6 +692,9 @@ def write_dxf(path, plate):
             e += ["0", "LINE", "8", "CUT", "10", fmt(x0), "20", fmt(y0), "11", fmt(x1), "21", fmt(y1)]
     for x, y, d, _ in plate.holes:
         e += ["0", "CIRCLE", "8", "CUT", "10", fmt(x), "20", fmt(y), "40", fmt(d / 2)]
+    for x, y, r in plate.marks:
+        for x0, y0, x1, y1 in ((x - r, y, x + r, y), (x, y - r, x, y + r)):
+            e += ["0", "LINE", "8", "ENGRAVE", "10", fmt(x0), "20", fmt(y0), "11", fmt(x1), "21", fmt(y1)]
     for x, y, s, txt in plate.text:
         e += ["0", "TEXT", "8", "ENGRAVE", "10", fmt(x), "20", fmt(y), "40", fmt(s), "1", txt]
     head = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
@@ -649,7 +702,7 @@ def write_dxf(path, plate):
     open(path, "w").write("\n".join(head + e + ["0", "ENDSEC", "0", "EOF"]) + "\n")
 
 
-def write_station(station, cfg, plates, rows, checks, size, src, worst_tp, positions):
+def write_station(station, cfg, rev, plates, rows, checks, size, src):
     d = os.path.join(HERE, station)
     os.makedirs(d, exist_ok=True)
     for pl in plates:
@@ -658,15 +711,15 @@ def write_station(station, cfg, plates, rows, checks, size, src, worst_tp, posit
         write_dxf(os.path.join(d, stem + ".dxf"), pl)
     with open(os.path.join(d, "%s_contacts.csv" % station), "w", newline="") as fh:
         wr = csv.writer(fh)
-        wr.writerow(["plate", "kind", "ref", "net", "pin", "x_mm", "y_mm", "hole_mm"])
+        wr.writerow(["plate", "kind", "ref", "net", "pin", "x_mm", "y_mm", "hole_mm", "copper_margin_mm"])
         for r in rows:
-            wr.writerow([r[0], r[1], r[2], r[3], r[4], fmt(r[5]), fmt(r[6]), fmt(r[7])])
+            wr.writerow([r[0], r[1], r[2], r[3], r[4], fmt(r[5]), fmt(r[6]), fmt(r[7]),
+                         "" if r[8] is None else "%.2f" % r[8]])
     manifest = {
         "generated_by": "Station-Plates/generate.py",
-        "station": station, "sku": cfg["sku"], "revision": cfg["rev"],
-        "source": src, "positions_csv": os.path.relpath(positions, PRODUCTION),
-        "tp_csv_vs_board_mm": round(worst_tp, 4),
-        "board_bbox_mm": [round(size[0], 3), round(size[1], 3)],
+        "station": station, "sku": cfg["sku"], "revision": rev,
+        "source": src,
+        "board_mm": [round(size[0], 3), round(size[1], 3)],
         "plates": [{"name": pl.name, "thickness_mm": pl.t, "size_mm": [pl.w, pl.h], "note": pl.note} for pl in plates],
         "min_web_mm": {k: (None if v is None else {"web": round(v[0], 3), "between": [v[1], v[2]]}) for k, v in checks.items()},
         "params": P,
@@ -692,17 +745,19 @@ def main():
     bad = 0
     for st in a.stations:
         cfg = STATIONS[st]
-        _, src, positions = load_pack(cfg["sku"], cfg["rev"])
+        rev, src = load_pack(cfg["sku"])
         board = load_board(src)
-        tps = read_tps(positions)
-        worst = check_tps(board, tps)
         build = {"esc": build_esc, "fc": build_fc, "rx": build_rx}[cfg["kind"]]
-        plates, rows, checks, size = build(st, cfg, board, tps, src)
-        m = write_station(st, cfg, plates, rows, checks, size, src, worst, positions)
+        plates, rows, checks, size = build(st, cfg, rev, board, read_tps(board), src)
+        m = write_station(st, cfg, rev, plates, rows, checks, size, src)
         webs = ", ".join("%s %s" % (k, "-" if v is None else "%.2f mm" % v["web"]) for k, v in m["min_web_mm"].items())
-        print("%-6s %s %s  plates %s  holes %d  TP check %.3f mm  min web: %s" % (
-            st, cfg["sku"], cfg["rev"], "/".join(p.name for p in plates),
-            sum(len(p.holes) for p in plates), worst, webs or "n/a"))
+        print("%-6s %s %s  %.2f x %.2f mm  plates %s  holes %d  min web: %s" % (
+            st, cfg["sku"], rev, size[0], size[1], "/".join(p.name for p in plates),
+            sum(len(p.holes) for p in plates), webs or "n/a"))
+        for r in rows:
+            if r[8] is not None and r[8] < P["tip_r"] - 1e-3:
+                print("  FAIL %s %s: %.2f mm copper around the pin" % (r[2], r[3], r[8]))
+                bad = 1
         for k, v in m["min_web_mm"].items():
             if v is not None and v["web"] < P["min_web"] - 1e-3:
                 print("  FAIL %s: %.2f mm acrylic between %s and %s" % (k, v["web"], v["between"][0], v["between"][1]))

@@ -7,8 +7,11 @@
 <circle cx="12" cy="12" r="7.5"/>
 <circle cx="102" cy="102" r="7.5"/>
 <circle cx="102" cy="12" r="7.5"/>
+</g><g fill="none" stroke="#0000ff" stroke-width="0.1">
+<line x1="55.5" y1="57" x2="58.5" y2="57"/>
+<line x1="57" y1="58.5" x2="57" y2="55.5"/>
 </g><g fill="#0000ff" font-family="sans-serif">
-<text x="54" y="71.675" font-size="2">+ clamp</text>
+<text x="54" y="71.8" font-size="2">clamp</text>
 <text x="28" y="10" font-size="3">RX-MONO press</text>
-<text x="28" y="108" font-size="2.2">OpenRX-Mono rev2 src d63ab303 t=8 mm, view from above</text>
+<text x="28" y="108" font-size="2.2">OpenRX-Mono rev2.3 src 9da4aaad t=8 mm, view from above</text>
 </g></svg>
