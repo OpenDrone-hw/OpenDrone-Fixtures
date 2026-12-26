@@ -21,7 +21,7 @@ Run with KiCad's bundled Python (KPY in the repository AGENTS.md):
 
     $KPY Station-Plates/generate.py                 # all stations
     $KPY Station-Plates/generate.py ESC-20          # one station
-    $KPY Station-Plates/generate.py --set motor_bolt_circle=12 --set motor_screw_d=2.2
+    $KPY Station-Plates/generate.py --set motor_bolt_circle=9 --set motor_screw_d=2.2 --set motor_centre_d=5
 
 `package.py` then makes the STEP file, the drawing and the model for the picture
 from these files.
@@ -209,19 +209,27 @@ def board_box(board):
 
 
 # ------------------------------------------------------------------ geometry
+def fewer(pts, tol=0.005):
+    """The same closed line with the points left out that lie within `tol` mm of it."""
+    far = max(range(len(pts)), key=lambda i: math.dist(pts[i], pts[0]))
+    keep, todo = {0, far}, [(0, far), (far, len(pts))]
+    while todo:
+        i, j = todo.pop()
+        (ax, ay), (bx, by) = pts[i], pts[j % len(pts)]
+        n = math.hypot(bx - ax, by - ay) or 1e-9
+        k = max(range(i + 1, j), key=lambda k: abs((pts[k][0] - ax) * (by - ay) - (pts[k][1] - ay) * (bx - ax)), default=None)
+        if k is not None and abs((pts[k][0] - ax) * (by - ay) - (pts[k][1] - ay) * (bx - ax)) / n > tol:
+            keep.add(k)
+            todo += [(i, k), (k, j)]
+    return [pts[i] for i in sorted(keep)]
+
+
 def poly_points(ps):
-    """Every outline and hole of a SHAPE_POLY_SET as point lists (KiCad mm), points
-    closer than 0.01 mm to the one before left out."""
+    """Every outline and hole of a SHAPE_POLY_SET as point lists (KiCad mm)."""
     out = []
     for i in range(ps.OutlineCount()):
-        chains = [ps.Outline(i)] + [ps.Hole(i, j) for j in range(ps.HoleCount(i))]
-        for ch in chains:
-            pts = []
-            for k in range(ch.PointCount()):
-                pt = (mm(ch.CPoint(k).x), mm(ch.CPoint(k).y))
-                if not pts or math.dist(pt, pts[-1]) >= 0.01:
-                    pts.append(pt)
-            out.append(pts)
+        for ch in [ps.Outline(i)] + [ps.Hole(i, j) for j in range(ps.HoleCount(i))]:
+            out.append(fewer([(mm(ch.CPoint(k).x), mm(ch.CPoint(k).y)) for k in range(ch.PointCount())]))
     return out
 
 
@@ -453,7 +461,7 @@ class Press:
             for a, b in four(k, k):
                 pl.hole(x + a, y + b, PARTS["bushing"]["screw_d"], "M3 bushing flange")
         for x, y in four(P["yoke_x"], P["yoke_y"]):
-            pl.hole(x, y, P["m4_d"], "M4 yoke standoff")
+            pl.hole(x, y, P["m4_d"], "M4 standoff")
         return pl
 
     def rest(self):
@@ -469,7 +477,7 @@ class Press:
         clamp = Plate("clamp-plate", 8, 2 * P["yoke_x"] + 16, 2 * P["yoke_y"] + 20, self.press_z + 8 + P["yoke_gap"], ACRYLIC,
                       "Clamp plate: on four standoffs above the press plate, so the pin tails stay free; the clamp's M8 bolt goes through the middle")
         for x, y in four(P["yoke_x"], P["yoke_y"]):
-            clamp.hole(x, y, P["m4_d"], "M4 yoke standoff")
+            clamp.hole(x, y, P["m4_d"], "M4 standoff")
         clamp.hole(0, 0, P["clamp_screw_d"], "M8 bolt")
         bridge = Plate("bridge", 8, self.w, self.w, self.base_z + 8 + P["rod_len"], ACRYLIC, "Bridge: on top of the guide rods, carries the toggle clamp")
         for x, y in four(self.r, self.r):
@@ -501,13 +509,15 @@ def pin_row(plate, x, y, group, ref, net, kind, set_mm, margin, clear):
             "set_mm": set_mm, "x": x, "y": y, "hole": r["hole"], "copper": margin, "clear": clear}
 
 
-def pin_parts(rows):
+def pin_parts(rows, pr):
     out = []
     for k in ("P100", "P75"):
         n = sum(1 for r in rows if r.get("pin") == k)
         if n:
             p, r = PARTS[k], PARTS[k]["receptacle"]
-            out.append({"item": p["name"], "qty": n, "spec": "%s, for example %s" % (p["order"], p["example"]), "sets": "support plate and press height"})
+            free = p["length"] - p["barrel"]              # plunger out of the receptacle
+            used = {round(free + q["set_mm"] - (pr.stop if q["plate"] == "pin-plate" else P["press_gap"]), 1) for q in rows if q.get("pin") == k}
+            out.append({"item": p["name"], "qty": n, "spec": "%s, for example %s" % (p["order"], p["example"]), "sets": "stroke %s of %.1f mm" % (" and ".join("%.1f" % v for v in sorted(used)), p["stroke"])})
             out.append({"item": r["name"], "qty": n, "spec": "%s, for example %s" % (r["order"], r["example"]),
                         "sets": "hole %.2f mm (%.2f to %.2f)" % (r["hole"], *r["hole_range"])})
     return out
@@ -574,7 +584,7 @@ def press_solids(pr):
     tip = zb + 8 - c["collar_len"] - c["reach"]
     out += [
         cyl("Bolt M8", 0, 0, 8, zc - 5, tip + 12, "steel"), hexagon("Bolt M8", 0, 0, 13, zc - 5.3, zc, "steel"), hexagon("Nut M8", 0, 0, 13, zc + 8, zc + 12, "steel"),
-        cyl("Toggle clamp", 0, 0, c["plunger_d"], tip, zb, "steel"),
+        cyl("Clamp plunger", 0, 0, c["plunger_d"], tip, zb, "steel"),
         cyl("Toggle clamp", 0, 0, 20, zb + 8 - c["collar_len"], zb + 8, "steel"),
         hexagon("Toggle clamp", 0, 0, c["nut_af"], zb - c["nut_t"], zb, "steel"),
         solid("Toggle clamp", "cast", block(-12, -14.3, 12, 14.3, zb + 8, zb + 20), block(-10, -7, 10, 7, zb + 20, zb + 52), block(-7, -30, 7, 0, zb + 42, zb + 52)),
@@ -843,9 +853,9 @@ def build_esc(station, cfg, rev, board, src):
 
     plates = [base, pin, support, nest, press, clamp, bridge, motor]
     bad += pin_checks(rows)
-    parts = pin_parts(rows) + [
-        {"item": "Locating pin", "qty": 2, "spec": "steel, %.1f mm x %g mm, chamfered tip" % (dowel, P["dowel_len"]), "sets": "mount hole %.1f mm minus %.1f" % (mounts[0][2], P["dowel_under"])},
-        {"item": "Pusher", "qty": 4, "spec": "POM rod, %g mm x %g mm" % (P["pusher_d"], 8 + P["press_gap"]), "sets": "%g mm below the press plate" % P["press_gap"]},
+    parts = pin_parts(rows, pr) + [
+        {"item": "Locating pin", "qty": 2, "spec": "steel, %.1f mm x %g mm, chamfered tip" % (dowel, P["dowel_len"]), "sets": "mount hole %.1f mm" % mounts[0][2]},
+        {"item": "Pusher", "qty": 4, "spec": "POM rod, %g mm x %g mm" % (P["pusher_d"], 8 + P["press_gap"]), "sets": "%g mm out of the press plate" % P["press_gap"]},
     ] + pr.frame_parts() + [{"item": "Hex standoff", "qty": 4, "spec": "M4 x 20 (motor plate)", "sets": ""}]
     webs = {"pin-plate": min_web([h for h in pin.holes if h[4]]), "press": min_web([h for h in press.holes if h[4]])}
     asm = press_solids(pr) + pin_solids(rows, pr) + [cyl("Locating pin", x, y, dowel, -8, P["dowel_len"] - 8, "steel") for x, y in ((r["x"], r["y"]) for r in rows if r["group"] == "locating pin")] \
@@ -1127,9 +1137,9 @@ def build_rx(station, cfg, rev, board, src):
     base, clamp, bridge = pr.rest()
     plates = [base, pin, support, nest, press, clamp, bridge]
     bad += pin_checks(rows)
-    parts = pin_parts(rows)
+    parts = pin_parts(rows, pr)
     if not above:
-        parts.append({"item": "Blade", "qty": 1, "spec": "POM, milled, see the drawing; 2 screws M3 x 14", "sets": "presses the castellated edge onto the support"})
+        parts.append({"item": "Blade", "qty": 1, "spec": "POM, milled, see the drawing; 2 screws M3 x 14", "sets": "%g mm below the press plate" % P["press_gap"]})
     parts += pr.frame_parts()
     webs = {("press" if above else "pin-plate"): min_web([h for h in (press if above else pin).holes if h[4]])}
     boards = [{"sku": cfg["sku"], "rev": rev, "x": 0, "y": 0, "z": pr.stop, "t": bt, "rot": 180 if f.c < 0 else 0, "flip": f.m, "outline": f.chains(outline_set(board))}]
@@ -1228,7 +1238,7 @@ def write_station(station, cfg, rev, src, st):
 def moves(item, pr):
     """Does this body travel with the press plate?"""
     z = [v for p in item["prims"] for v in p[-2:]] if item["prims"] and item["prims"][0][0] != "ycyl" else []
-    lift = item["name"] in ("Bolt M8", "Nut M8", "Linear bushing", "Screw M3", "Pusher", "Blade")
+    lift = item["name"] in ("Bolt M8", "Nut M8", "Clamp plunger", "Linear bushing", "Screw M3", "Pusher", "Blade")
     return pr is not None and (lift or bool(z) and min(z) >= pr.top - 0.01 and max(z) <= pr.press_z + 8 + P["yoke_gap"] + 12.01 and item["name"] != "Guide rod")
 
 

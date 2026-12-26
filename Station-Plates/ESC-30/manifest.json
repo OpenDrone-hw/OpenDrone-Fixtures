@@ -104,7 +104,7 @@
   {
    "item": "Spring pin, 100 mil, crown tip",
    "qty": 16,
-   "sets": "support plate and press height",
+   "sets": "stroke 3.3 and 4.3 of 6.3 mm",
    "spec": "P100-H2 (crown), length 33.3 mm, for example CCP P-25H"
   },
   {
@@ -116,7 +116,7 @@
   {
    "item": "Spring pin, 75 mil, spear tip",
    "qty": 15,
-   "sets": "support plate and press height",
+   "sets": "stroke 3.3 and 4.3 of 6.3 mm",
    "spec": "PL75-B1 (long P75, spear), length 33.3 mm, for example CCP P-111B"
   },
   {
@@ -128,13 +128,13 @@
   {
    "item": "Locating pin",
    "qty": 2,
-   "sets": "mount hole 4.0 mm minus 0.2",
+   "sets": "mount hole 4.0 mm",
    "spec": "steel, 3.8 mm x 20 mm, chamfered tip"
   },
   {
    "item": "Pusher",
    "qty": 4,
-   "sets": "8 mm below the press plate",
+   "sets": "8 mm out of the press plate",
    "spec": "POM rod, 3 mm x 16 mm"
   },
   {

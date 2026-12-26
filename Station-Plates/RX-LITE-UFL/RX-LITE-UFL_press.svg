@@ -3,7 +3,7 @@
 <!-- Press plate: on bushings; spring pins down onto the receiver. Red: cut. Green: drill. Blue: engrave. Units mm. -->
 <g fill="none" stroke="#ff0000" stroke-width="0.1">
 <polygon points="112,2 2,2 2,112 112,112"/>
-<polygon points="48.033,72.9 48.011,72.898 48,72.856 48,56.39 48.002,56.369 48.044,56.357 65.967,56.357 65.989,56.359 66,56.401 66,72.867 65.998,72.889 65.956,72.9"/>
+<polygon points="48.033,72.9 48.005,72.896 48,72.856 48.004,56.362 65.995,56.361 65.996,72.895"/>
 <circle cx="16" cy="98" r="5"/>
 <circle cx="7.515" cy="106.485" r="1.6"/>
 <circle cx="7.515" cy="89.515" r="1.6"/>

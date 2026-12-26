@@ -3,7 +3,7 @@
 <!-- Press plate: on bushings; blade onto the castellated edge. Red: cut. Green: drill. Blue: engrave. Units mm. -->
 <g fill="none" stroke="#ff0000" stroke-width="0.1">
 <polygon points="112,2 2,2 2,112 112,112"/>
-<polygon points="48.033,75.8 48.011,75.798 48,75.756 48,51.933 48.002,51.911 48.044,51.9 65.967,51.9 65.989,51.902 66,51.944 66,75.767 65.998,75.789 65.956,75.8"/>
+<polygon points="48.033,75.8 48.005,75.796 48,75.756 48.004,51.905 65.995,51.904 65.996,75.795"/>
 <circle cx="16" cy="98" r="5"/>
 <circle cx="7.515" cy="106.485" r="1.6"/>
 <circle cx="7.515" cy="89.515" r="1.6"/>
