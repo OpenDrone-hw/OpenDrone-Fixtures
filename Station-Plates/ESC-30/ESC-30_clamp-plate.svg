@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="84mm" height="52mm" viewBox="0 0 84 52">
+<!-- Clamp plate: on four standoffs above the press plate, so the pin tails stay free; the clamp's M8 bolt goes through the middle. Red: cut. Green: drill. Blue: engrave. Units mm. -->
+<g fill="none" stroke="#ff0000" stroke-width="0.1">
+<polygon points="2,50 82,50 82,2 2,2"/>
+<circle cx="10" cy="40" r="2.15"/>
+<circle cx="10" cy="12" r="2.15"/>
+<circle cx="74" cy="40" r="2.15"/>
+<circle cx="74" cy="12" r="2.15"/>
+<circle cx="42" cy="26" r="4.2"/>
+</g><g fill="none" stroke="#008000" stroke-width="0.1">
+</g><g fill="#0000ff" font-family="sans-serif">
+<text x="14" y="9" font-size="3">ESC-30 clamp-plate</text>
+<text x="14" y="12.5" font-size="2">OpenESC-30x30 rev3.4</text>
+<text x="14" y="16" font-size="2">08bbc090, 8 mm, this side up</text>
+</g></svg>

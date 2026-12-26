@@ -6,7 +6,7 @@ Four independent KiCad 10 projects, one per directory. Each directory's
 README is that fixture's brief: contact geometry, parts, layout state. Read it
 before touching the fixture, and keep it correct when you do.
 
-`OpenMotor-Seesaw/` and `Station-Plates/` are the non-KiCad directories: a filming jig for OpenMotor, and the laser-cut test-station plates generated from the released ESC, FC and RX boards; each README is its brief.
+`OpenMotor-Seesaw/` and `Station-Plates/` are the non-KiCad directories: a filming jig for OpenMotor, and the test fixtures generated from the released ESC, FC and RX boards; each README is its brief.
 
 ## Repo
 
@@ -17,7 +17,7 @@ before touching the fixture, and keep it correct when you do.
 | `OpenESC-30x30-QC/` | `30x30-ESC-QC.kicad_pro` | [OpenESC-30x30](https://github.com/OpenDrone-hw/OpenESC-30x30) |
 | `OpenESC-30x30-Flashing/` | `30x30-ESC-Flashing.kicad_pro` | OpenESC-30x30 |
 | `OpenMotor-Seesaw/` | none (no KiCad); `generate.py` writes laser-cut SVG/DXF, previews, `viewer/model.json`, `motor_mount_params.scad` | [OpenMotor](https://github.com/OpenDrone-hw/OpenMotor) filming and demo jig |
-| `Station-Plates/` | none (no KiCad); `generate.py` (run with `KPY`) writes per-station plate SVG/DXF, `<station>_contacts.csv`, `manifest.json` | factory test stations for OpenESC-20x20, OpenESC-30x30, OpenFC-Lite-Mini, OpenFC-Lite, OpenRX-Lite-UFL, OpenRX-Mono |
+| `Station-Plates/` | none (no KiCad); `generate.py` (run with `KPY`) writes per-station plate SVG/DXF, `<station>_contacts.csv`, `manifest.json`; `package.py` runs it and adds STEP, drawing PDF and pictures; bought parts in `parts.json` | test fixtures for OpenESC-20x20, OpenESC-30x30, OpenFC-Lite-Mini, OpenFC-Lite, OpenRX-Lite-UFL, OpenRX-Mono |
 
 Libraries are project-local in each directory (`*.kicad_sym`, `*.pretty/`,
 `*.3dshapes/`, declared in its `sym-lib-table` and `fp-lib-table`); the 20x20
@@ -58,3 +58,4 @@ bundled Python named in Board rules.
 - Render a fixture for its README: `$KPY <hardware-tooling>/hardware/kicad/render_board.py <dir>/<stem>.kicad_pcb --outdir <dir>/images`, KiCad closed.
 - Verify contact positions: read the ESC pad coordinates from its `.kicad_pcb` with `kicad-cli` or the pcbnew API under `KPY`, compare with the fixture footprint in `<dir>/*.pretty/`; never modify the ESC design from here.
 - Add a part: import it into the directory's local library with `$KPY <hardware-tooling>/hardware/kicad/import_part.py --repo <dir>` (read `--help` first), KiCad closed.
+- Change a test fixture in `Station-Plates/`: edit `generate.py` or `parts.json`, run `package.py`, then `$KPY Station-Plates/check.py --workspace <workspace root>`, which compares the DXF files and contact lists with the released boards; look at each drawing before the pull request.

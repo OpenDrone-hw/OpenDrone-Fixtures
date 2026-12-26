@@ -1,36 +1,38 @@
-plate,kind,ref,net,pin,x_mm,y_mm,hole_mm,copper_margin_mm
-pogo,power,U pad 1,/CSA+,standard,6.113,-15.425,2,1.06
-pogo,power,U pad 1,/CSA+,standard,2.304,-15.125,2,0.99
-pogo,power,U pad 2,GND,long (GND first),-2.304,-15.125,2,0.99
-pogo,power,U pad 2,GND,long (GND first),-6.113,-15.425,2,1.06
-pogo,signal,U pad 3,+BATT,standard,5.25,16.247,1.4,0.35
-pogo,signal,U pad 4,GND,long (GND first),3.75,15.253,1.4,0.35
-pogo,signal,U pad 5,/CURR,standard,2.25,16.247,1.4,0.35
-pogo,signal,U pad 7,/M1,standard,-0.75,15.253,1.4,0.35
-pogo,signal,U pad 8,/M2,standard,-2.25,16.247,1.4,0.35
-pogo,signal,U pad 9,/M3,standard,-3.75,15.253,1.4,0.35
-pogo,signal,U pad 10,/M4,standard,-5.25,16.247,1.4,0.35
-pogo,phase,U pad 12,/ESC4/MotorA,standard,15.436,9.85,2,0.97
-pogo,phase,U pad 13,/ESC4/MotorB,standard,15.436,6.35,2,0.97
-pogo,phase,U pad 14,/ESC4/MotorC,standard,15.436,2.85,2,0.97
-pogo,phase,U pad 15,/ESC3/MotorB,standard,15.436,-0.65,2,0.97
-pogo,phase,U pad 16,/ESC3/MotorC,standard,15.436,-4.15,2,0.97
-pogo,phase,U pad 17,/ESC3/MotorA,standard,15.436,-7.65,2,0.97
-pogo,phase,U pad 18,/ESC2/MotorA,standard,-15.436,9.85,2,0.97
-pogo,phase,U pad 19,/ESC2/MotorC,standard,-15.436,6.35,2,0.97
-pogo,phase,U pad 20,/ESC2/MotorB,standard,-15.436,2.85,2,0.97
-pogo,phase,U pad 21,/ESC1/MotorC,standard,-15.436,-0.65,2,0.97
-pogo,phase,U pad 22,/ESC1/MotorB,standard,-15.436,-4.15,2,0.97
-pogo,phase,U pad 23,/ESC1/MotorA,standard,-15.436,-7.65,2,0.97
-pogo,dowel,mount hole,GND,dowel 2.8 + stop spacer,10,11.1,2.8,
-pogo,dowel,mount hole,GND,dowel 2.8 + stop spacer,10,-8.9,2.8,
-pogo,dowel,mount hole,GND,dowel 2.8 + stop spacer,-10,11.1,2.8,
-pogo,dowel,mount hole,GND,dowel 2.8 + stop spacer,-10,-8.9,2.8,
-press,swd,TP1,SWD,standard,-7.4,-4.6,1.4,0.50
-press,swd,TP2,SWD,standard,-6.2,3.7,1.4,0.50
-press,swd,TP3,SWD,standard,-4,3.7,1.4,0.50
-press,swd,TP4,SWD,standard,-5.2,-4.6,1.4,0.50
-press,swd,TP5,SWD,standard,6.1,-1.45,1.4,0.50
-press,swd,TP6,SWD,standard,3.9,-1.45,1.4,0.50
-press,swd,TP7,SWD,standard,7.5,6.8,1.4,0.50
-press,swd,TP8,SWD,standard,5.3,6.8,1.4,0.50
+id,plate,group,ref,net,pin,receptacle,receptacle_proud_mm,hole_mm,x_mm,y_mm,copper_mm,part_clearance_mm
+1,pin-plate,power,pad 1,BATT+,P100,R100,0,1.75,6.113,-15.425,1.06,1.86
+2,pin-plate,power,pad 1,BATT+,P100,R100,0,1.75,2.504,-15.025,0.90,1.75
+3,pin-plate,power,pad 2,GND,P100,R100,1,1.75,-2.504,-15.025,0.90,1.70
+4,pin-plate,power,pad 2,GND,P100,R100,1,1.75,-6.113,-15.425,1.06,1.81
+5,pin-plate,signal,pad 3,BATT+ (8-pin row),PL75,RL75,0,1.4,5.25,16.247,0.35,1.57
+6,pin-plate,signal,pad 4,GND,PL75,RL75,1,1.4,3.75,15.253,0.35,0.26
+7,pin-plate,signal,pad 5,CURR,PL75,RL75,0,1.4,2.25,16.247,0.35,1.25
+8,pin-plate,signal,pad 7,M1 signal,PL75,RL75,0,1.4,-0.75,15.253,0.35,0.28
+9,pin-plate,signal,pad 8,M2 signal,PL75,RL75,0,1.4,-2.25,16.247,0.35,1.28
+10,pin-plate,signal,pad 9,M3 signal,PL75,RL75,0,1.4,-3.75,15.253,0.35,0.28
+11,pin-plate,signal,pad 10,M4 signal,PL75,RL75,0,1.4,-5.25,16.247,0.35,1.64
+12,pin-plate,phase,pad 12,M4 phase A,P100,R100,0,1.75,15.536,9.85,0.93,1.47
+13,pin-plate,phase,pad 13,M4 phase B,P100,R100,0,1.75,15.536,6.35,0.93,1.34
+14,pin-plate,phase,pad 14,M4 phase C,P100,R100,0,1.75,15.536,2.85,0.93,1.34
+15,pin-plate,phase,pad 15,M3 phase B,P100,R100,0,1.75,15.536,-0.65,0.93,1.34
+16,pin-plate,phase,pad 16,M3 phase C,P100,R100,0,1.75,15.536,-4.15,0.93,1.34
+17,pin-plate,phase,pad 17,M3 phase A,P100,R100,0,1.75,15.536,-7.65,0.93,1.52
+18,pin-plate,phase,pad 18,M2 phase A,P100,R100,0,1.75,-15.536,9.85,0.93,1.49
+19,pin-plate,phase,pad 19,M2 phase C,P100,R100,0,1.75,-15.536,6.35,0.93,1.33
+20,pin-plate,phase,pad 20,M2 phase B,P100,R100,0,1.75,-15.536,2.85,0.93,1.33
+21,pin-plate,phase,pad 21,M1 phase C,P100,R100,0,1.75,-15.536,-0.65,0.93,1.33
+22,pin-plate,phase,pad 22,M1 phase B,P100,R100,0,1.75,-15.536,-4.15,0.93,1.33
+23,pin-plate,phase,pad 23,M1 phase A,P100,R100,0,1.75,-15.536,-7.65,0.93,1.48
+L1,pin-plate,locating pin,mount hole,,steel 2.8 x 20,,,2.8,10,11.1,,
+L2,pin-plate,locating pin,mount hole,,steel 2.8 x 20,,,2.8,-10,-8.9,,
+S1,press,programming,TP1,SWDIO ch1,PL75,RL75,3,1.4,-7.4,-4.6,0.50,1.04
+S2,press,programming,TP2,SWDIO ch2,PL75,RL75,3,1.4,-6.2,3.7,0.50,0.76
+S3,press,programming,TP3,SWCLK ch2,PL75,RL75,3,1.4,-4,3.7,0.50,0.75
+S4,press,programming,TP4,SWCLK ch1,PL75,RL75,3,1.4,-5.2,-4.6,0.50,1.04
+S5,press,programming,TP5,SWDIO ch3,PL75,RL75,3,1.4,6.1,-1.45,0.50,0.75
+S6,press,programming,TP6,SWCLK ch3,PL75,RL75,3,1.4,3.9,-1.45,0.50,0.76
+S7,press,programming,TP7,SWDIO ch4,PL75,RL75,3,1.4,7.5,6.8,0.50,1.00
+S8,press,programming,TP8,SWCLK ch4,PL75,RL75,3,1.4,5.3,6.8,0.50,1.00
+D1,press,pusher,beside a mount hole,,POM 3 x 16,,,3,13.2,10.7,,
+D2,press,pusher,beside a mount hole,,POM 3 x 16,,,3,13.2,-8.4,,
+D3,press,pusher,beside a mount hole,,POM 3 x 16,,,3,-13.1,10.7,,
+D4,press,pusher,beside a mount hole,,POM 3 x 16,,,3,-13.1,-8.5,,
