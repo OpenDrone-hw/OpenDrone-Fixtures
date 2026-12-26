@@ -1,0 +1,37 @@
+{
+  "P100": {
+    "name": "Spring pin, 100 mil, crown tip",
+    "order": "P100-H2 (crown), length 33.3 mm",
+    "example": "CCP P-25H",
+    "length": 33.3, "barrel": 25.0, "barrel_d": 1.36, "plunger_d": 1.02, "tip_d": 1.5, "point": false,
+    "stroke": 6.3, "force_g": {"4.2": 230, "6.3": 350}, "current_A": 3,
+    "receptacle": {
+      "name": "Receptacle for P100, solder cup", "order": "R100, solder cup, press ring 7.5 mm below the mouth, no collar", "example": "CCP R-25W5C",
+      "od": 1.66, "ring_d": 1.8, "length": 30.1, "hole": 1.75, "hole_range": [1.70, 1.75]
+    }
+  },
+  "PL75": {
+    "name": "Spring pin, 75 mil, spear tip",
+    "order": "PL75-B1 (long P75, spear), length 33.3 mm",
+    "example": "CCP P-111B",
+    "length": 33.3, "barrel": 25.0, "barrel_d": 1.01, "plunger_d": 0.76, "tip_d": 0.76, "tip_angle": 30, "point": true,
+    "stroke": 6.3, "force_g": {"4.2": 170, "6.3": 250}, "current_A": 3,
+    "receptacle": {
+      "name": "Receptacle for PL75, solder cup", "order": "RL75, solder cup, press ring 7.5 mm below the mouth, no collar", "example": "CCP R-111WC",
+      "od": 1.31, "ring_d": 1.44, "length": 29.5, "hole": 1.40, "hole_range": [1.35, 1.40]
+    }
+  },
+  "bushing": {
+    "name": "Linear bushing, square flange", "order": "LMK8UU",
+    "bore": 8, "od": 15, "length": 24, "flange": 25, "flange_t": 5, "pcd": 24, "screw_d": 3.2
+  },
+  "clamp": {
+    "name": "Toggle clamp, push-pull, nose mount", "order": "GH-36204-M (136 kg, stroke 40 mm, plunger M8)",
+    "stroke": 40, "length": 109.5, "reach": 40.7, "collar_len": 16, "collar_hole": 20.5, "plunger_d": 10.9, "nut_af": 25.4, "nut_t": 6.4, "body_w": 28.6, "handle": 98
+  },
+  "sources": {
+    "P100, P75 and receptacles": "C.C.P. Contact Probes, ICT Probe Catalog 2022-10, series P-25/R-25 and P-111/R-111",
+    "bushing": "LMK series dimension table (shaft 8: D 15, L 24, K 25, t 5, PCD 24, screw 3.5)",
+    "clamp": "Good Hand catalogue, series 36202, model 36204; metric version: plunger M8, collar M20 x 1.5"
+  }
+}
