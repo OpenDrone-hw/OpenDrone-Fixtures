@@ -41,4 +41,6 @@
 <circle cx="38.15" cy="40.15" r="1.5"/>
 <circle cx="47.55" cy="73.35" r="1.5"/>
 </g><g fill="#0000ff" font-family="sans-serif">
+<text x="24" y="15" font-size="3">ESC-30 press</text>
+<text x="24" y="18.5" font-size="2">OpenESC-30x30 rev3.4, 08bbc090, 8 mm, this side up</text>
 </g></svg>

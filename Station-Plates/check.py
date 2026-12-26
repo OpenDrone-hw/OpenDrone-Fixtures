@@ -6,21 +6,30 @@ board file at the released commit, and recalculates the positions with its own
 arithmetic; nothing comes from `generate.py`. It tries all eight ways to lay the
 board in the fixture and accepts exactly one:
 
-- every spring pin stands in its hole of the DXF, on copper of the net in the
-  list, with the whole tip on that copper and no copper of another net under it;
+- the list holds every contact the test needs, and every pin has its hole on the
+  DRILL layer, in the size of its receptacle (`parts.json`);
+- every spring pin stands on bare copper of the net in the list, with the whole
+  tip on that copper and no copper of another net under it;
+- the support is open where a pin comes through it;
 - every locating pin stands in the middle of a mount hole and is thinner;
 - the board outline fits in the pocket of the nest;
 - no part on the lower side touches the support, no part on the upper side
-  touches a pusher or the blade;
-- connectors and LED are in their openings.
+  touches a pusher or the blade; the blade has its two screw holes and the pins
+  push up under it;
+- connectors and LED are in their openings, with a free way for plug and cable;
+- the motor driver board of a controller fixture sits on its four holes, its
+  plug at the board under test, pin 1 opposite pin 1;
+- every plate carries the name of the fixture and the board revision.
 
     $KPY Station-Plates/check.py [STATION...] [--workspace <workspace root>]
 """
 import argparse
+import collections
 import csv
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -29,7 +38,15 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 mm = pcbnew.ToMM
-TIP = {"P75": 0.35, "P100": 0.75}      # copper needed round the point of a spear, radius of a crown
+TIP = {"PL75": 0.35, "P100": 0.75}      # copper needed round the point of a spear, radius of a crown
+PARTS = json.load(open(os.path.join(HERE, "parts.json")))
+WANT = {"ESC": {"BATT+": 2, "BATT+ (8-pin row)": 1, "GND": 3, "CURR": 1,
+                **{"M%d signal" % k: 1 for k in (1, 2, 3, 4)}, **{"M%d phase %s" % (k, a): 1 for k in (1, 2, 3, 4) for a in "ABC"},
+                **{"%s ch%d" % (n, k): 1 for n in ("SWDIO", "SWCLK") for k in (1, 2, 3, 4)}},
+        "RX": {"RX": 1, "TX": 1, "+5V": 1, "GND": 1, "BOOT": 1}, "FC": {}}
+FIX = {"ESC": {"locating pin": 2, "pusher": 4}, "RX-LITE-UFL": {"opening": 2}, "RX-MONO": {"opening": 2, "blade": 1}, "FC": {"pocket": 2, "opening": 6}}
+WAY = {"USB1": 12.4, "Card1": 11.0, "P1": 11.0, "J1": 3.0}      # width a plug, card or cable needs
+BLADE = (9.5, 7.0)                     # its screw holes: from the middle, from the front of the nose (drawing)
 NET = {"/CSA+": "BATT+", "+BATT": "BATT+ (8-pin row)", "/CURR": "CURR", "GND": "GND", "+5V": "+5V"}
 
 
@@ -47,7 +64,7 @@ def dxf(path):
     loops, circles, loop = [], [], []
     for e in ents:
         if e["type"] == "CIRCLE" and e["8"] in ("CUT", "DRILL"):
-            circles.append((float(e["10"]), float(e["20"]), 2 * float(e["40"])))
+            circles.append((float(e["10"]), float(e["20"]), 2 * float(e["40"]), e["8"]))
         if e["type"] == "LINE" and e["8"] == "CUT":
             a, b = (float(e["10"]), float(e["20"])), (float(e["11"]), float(e["21"]))
             if loop and math.dist(loop[-1], a) > 1e-6:
@@ -58,7 +75,7 @@ def dxf(path):
                 loop = []
             elif len(loop) == 1:
                 start = a
-    return loops, circles
+    return loops, circles, " ".join(e["1"] for e in ents if e["type"] == "TEXT")
 
 
 def dist(loop, x, y):
@@ -77,6 +94,11 @@ def dist(loop, x, y):
 def solid(loops, x, y):
     """Positive: inside the material of a plate, by this much."""
     return min([dist(loops[0], x, y)] + [-dist(l, x, y) for l in loops[1:]])
+
+
+def free(plate, x, y):
+    """Positive: in an opening of a plate, by this much. Outside the plate is open too."""
+    return max([-solid(plate[0], x, y)] + [c[2] / 2 - math.dist(c[:2], (x, y)) for c in plate[1]])
 
 
 def edge_points(b, step=0.25):
@@ -105,13 +127,14 @@ class Board:
         self.w, self.h = max(xs) - min(xs), max(ys) - min(ys)
         self.outline = [self.at(*p) for p in raw]
         assert edges, "no board edge"
-        self.holes, self.parts, areas = [], {}, {}
+        self.holes, self.parts, self.pads, areas = [], {}, {}, {}
         for fp in self.b.GetFootprints():
             for pd in fp.Pads():
+                self.pads[fp.GetReference(), pd.GetNumber()] = self.at(mm(pd.GetPosition().x), mm(pd.GetPosition().y))
                 if mm(pd.GetDrillSizeX()) >= 2.5:
                     self.holes.append((*self.at(mm(pd.GetPosition().x), mm(pd.GetPosition().y)), mm(pd.GetDrillSizeX())))
-                for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
-                    if pd.IsOnLayer(layer):
+                for layer, mask in ((pcbnew.F_Cu, pcbnew.F_Mask), (pcbnew.B_Cu, pcbnew.B_Mask)):
+                    if pd.IsOnLayer(layer) and pd.IsOnLayer(mask):       # bare copper only
                         area = areas.setdefault((layer, pd.GetNetname()), [pcbnew.SHAPE_POLY_SET(), []])
                         pd.TransformShapeToPolygon(area[0], layer, 0, pcbnew.FromMM(0.005), pcbnew.ERROR_INSIDE)
                         if mm(pd.GetDrillSizeX()) > 0.7:
@@ -216,12 +239,31 @@ def station(name, hw):
     rows = list(csv.DictReader(open(os.path.join(d, name + "_contacts.csv"))))
     plates = {p["name"]: dxf(os.path.join(d, "%s_%s.dxf" % (name, p["name"]))) for p in man["plates"]}
     bad, note = [], []
+    pins, kind = [r for r in rows if r["pin"] in TIP], name.split("-")[0]
+    have = collections.Counter(r["net"] for r in pins)
+    if have != collections.Counter(WANT[kind]):
+        bad.append("contacts: %s" % ", ".join("%s %d of %d" % (k, have[k], WANT[kind].get(k, 0)) for k in {**have, **WANT[kind]} if have[k] != WANT[kind].get(k, 0)))
+    groups = collections.Counter(r["group"] for r in rows)
+    for g, n in (FIX.get(name) or FIX[kind]).items():
+        if groups[g] != n:
+            bad.append("%s: %d in the list, %d needed" % (g, groups[g], n))
+    for n, p in plates.items():
+        if name not in p[2] or man["revision"] not in p[2]:
+            bad.append("%s: fixture or revision not engraved" % n)
     for r in rows:
         if r["pin"] in TIP or r["group"] in ("locating pin", "pusher"):
-            if not any(math.dist(c[:2], (float(r["x_mm"]), float(r["y_mm"]))) < 0.002 and abs(c[2] - float(r["hole_mm"])) < 0.002 for c in plates[r["plate"]][1]):
+            hit = [c for c in plates[r["plate"]][1] if math.dist(c[:2], (float(r["x_mm"]), float(r["y_mm"]))) < 0.002 and abs(c[2] - float(r["hole_mm"])) < 0.002]
+            if not hit:
                 bad.append("%s %s: no such hole in the DXF of the %s" % (r["id"], r["net"], r["plate"]))
-    pins = [r for r in rows if r["pin"] in TIP]
-    if pins:
+            elif r["pin"] in TIP:
+                rc = PARTS[r["pin"]]["receptacle"]
+                if hit[0][3] != "DRILL" or not rc["hole_range"][0] <= hit[0][2] <= rc["hole_range"][1] or r["receptacle"] != rc["order"].split(",")[0]:
+                    bad.append("%s %s: hole or receptacle is not the one of %s" % (r["id"], r["net"], r["pin"]))
+                out = float(r["receptacle_proud_mm"])
+                need = (rc["od"] if out else max(PARTS[r["pin"]]["tip_d"], PARTS[r["pin"]]["plunger_d"])) / 2
+                if r["plate"] == "pin-plate" and free(plates["support"], float(r["x_mm"]), float(r["y_mm"])) < need + 0.1:
+                    bad.append("%s %s: the support is closed above this pin" % (r["id"], r["net"]))
+    if kind != "FC":
         good = [(f, q) for f in (False, True) for q in (0, 90, 180, 270) if not contacts(board, rows, f, q)[0]]
         if len(good) != 1:
             return ["%d ways to lay the board match the contact list" % len(good)] + (contacts(board, rows, name.startswith("ESC"), 180 if name.startswith("RX") else 0)[0]), note
@@ -250,6 +292,9 @@ def station(name, hw):
                     places.append((False, fits[0], ox, oy))
         note.append("USB-C, 8-pin plug and memory card at their openings in %d slots" % len(places))
     pocket, support = plates["nest"][0], plates["support"][0]
+    size = [p["size_mm"] for p in man["plates"] if p["name"] == "nest"][0]
+    if kind == "FC":
+        bad += helper_board(man, hw, board, plates, places)
     room = 1e9
     for flip, rot, ox, oy in places:
         fwd, _ = lay(flip, rot, ox, oy)
@@ -278,6 +323,28 @@ def station(name, hw):
                 g = min(math.hypot(max(t[0] - x, x - t[2], 0), max(t[1] - y, y - t[3], 0)) for layer, b in board.parts.values() if layer != lower for t in [turned(fwd, b)])
                 if g < float(r["hole_mm"]) / 2 + 0.15 or solid(support, x, y) < 0.5:
                     bad.append("pusher %s: %.2f mm to the nearest part, ledge %.2f mm" % (r["id"], g - float(r["hole_mm"]) / 2, solid(support, x, y)))
+            if r["group"] == "blade":
+                w, t, _ = (float(v) for v in re.findall(r"[\d.]+", r["pin"]))
+                nose = (x - w / 2, y - t / 2, x + w / 2, y + t / 2)
+                g = min(math.hypot(max(b[0] - nose[2], nose[0] - b[2], 0), max(b[1] - nose[3], nose[1] - b[3], 0)) for layer, c in board.parts.values() if layer != lower for b in [turned(fwd, c)])
+                push = sum(float(q["y_mm"]) for q in pins) / max(len(pins), 1)
+                if g < 0.15 or not nose[1] + 0.2 < push < nose[3] - 0.2 or min(dist(loop, *p) for p in ((x, nose[1]), (x, nose[3]))) < 0:
+                    bad.append("blade: %.2f mm to the nearest part, the pins push at y %.2f" % (g, push))
+                for sx in (-1, 1):
+                    if not any(math.dist(c[:2], (x + sx * BLADE[0], nose[1] + BLADE[1])) < 0.05 and 3.1 <= c[2] <= 3.5 for c in plates["press"][1]):
+                        bad.append("blade: screw hole missing in the press")
+            if r["group"] == "opening" and r["ref"] in WAY and (kind != "FC" or abs(x - ox) < 50):
+                t, half = turned(fwd, board.parts[r["ref"]][1]), WAY[r["ref"]] / 2
+                cx, cy, end = (t[0] + t[2]) / 2, (t[1] + t[3]) / 2, -size[1] / 2 - 0.1
+                line = {"USB1": [(cx, oy - board.h / 2), (cx, end)], "J1": [(cx, cy), (cx, end)], "Card1": [(cx, oy + board.h / 2), (cx, oy + board.h / 2 + 11)],
+                        "P1": [(cx, cy), (x + (x - cx) * 0.2, cy)]}[r["ref"]]
+                n = 80
+                for k in range(n + 1):
+                    px, py = (line[0][i] + (line[1][i] - line[0][i]) * k / n for i in (0, 1))
+                    side = [(px, py + d) for d in (-half, 0, half)] if r["ref"] == "P1" else [(px + d, py) for d in (-half, 0, half)]
+                    if any(free(plates[q], *v) < 0 for q in (("nest",) if kind == "RX" else ("nest", "support")) for v in side):
+                        bad.append("%s: the way for the plug or cable is closed at %.1f, %.1f" % (r["ref"], px, py))
+                        break
             if r["group"] == "opening" and r["ref"] in ("J1", "D1"):
                 t = turned(fwd, board.parts[r["ref"]][1])
                 if board.parts[r["ref"]][0] == lower:
@@ -289,6 +356,32 @@ def station(name, hw):
         bad.append("the board does not fit in the pocket: %.2f mm" % room)
     note.append("pocket: %.2f mm round the board" % room)
     return bad, note
+
+
+def helper_board(man, hw, board, plates, places):
+    """The motor driver board beside each pocket: on its four holes, plug to plug, in its opening."""
+    src, bad = man["helper"]["source"], []
+    esc = Board(os.path.join(hw, os.path.basename(src["repository"])), src["commit"], src["path"])
+    screws = sorted(c for c in plates["base"][1] if 2.1 <= c[2] <= 3.3)          # four per pocket, from left to right
+    if len(screws) != 4 * len(places):
+        return ["%d screw holes for the motor driver boards" % len(screws)]
+    for i, (flip, rot, ox, oy) in enumerate(sorted(places, key=lambda p: p[2])):
+        fwd, _ = lay(flip, rot, ox, oy)
+        near = screws[4 * i:4 * i + 4]
+        mx, my = (sum(c[i] for c in near) / 4 for i in (0, 1))
+        plug, good = [fwd(board.pads["P1", n]) for n in "18"], 0
+        for q in (0, 90, 180, 270):
+            turn, _ = lay(True, q)                       # contact face down
+            h = [turn(c[:2]) for c in esc.holes]
+            hx, hy = mx - sum(p[0] for p in h) / len(h), my - sum(p[1] for p in h) / len(h)
+            on = all(min(math.dist((p[0] + hx, p[1] + hy), c[:2]) for c in near) < 0.05 for p in h)
+            j = [(lambda p: (p[0] + hx, p[1] + hy))(turn(esc.pads["J1", n])) for n in "18"]
+            straight = all(abs(a[1] - b[1]) < 1.0 for a, b in zip(plug, j)) and min(abs(a[0] - b[0]) for a, b in zip(plug, j)) < 40
+            inside = min(free(plates[n], p[0] + hx, p[1] + hy) for n in ("nest", "support") for p in map(turn, esc.outline))
+            good += len(h) == 4 and on and straight and inside > 1.0
+        if good != 1:
+            bad.append("the motor driver board fits %d ways beside the pocket at %.0f" % (good, ox))
+    return bad
 
 
 def solid_free(loops, box):

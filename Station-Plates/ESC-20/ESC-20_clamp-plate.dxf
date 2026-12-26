@@ -111,6 +111,42 @@ CUT
 40
 4.2
 0
+TEXT
+8
+ENGRAVE
+10
+-28
+20
+17
+40
+3
+1
+ESC-20 clamp-plate
+0
+TEXT
+8
+ENGRAVE
+10
+-28
+20
+13.5
+40
+2
+1
+OpenESC-20x20 rev3.4
+0
+TEXT
+8
+ENGRAVE
+10
+-28
+20
+10
+40
+2
+1
+2fdb2ed7, 8 mm, this side up
+0
 ENDSEC
 0
 EOF

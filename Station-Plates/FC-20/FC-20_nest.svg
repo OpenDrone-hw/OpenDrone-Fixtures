@@ -11,8 +11,8 @@
 <circle cx="107.676" cy="94.876" r="2.15"/>
 </g><g fill="none" stroke="#008000" stroke-width="0.1">
 </g><g fill="#0000ff" font-family="sans-serif">
-<text x="71.8" y="22" font-size="4">SLOT 1</text>
-<text x="168.476" y="22" font-size="4">SLOT 2</text>
-<text x="14.676" y="94.876" font-size="3">FC-20 nest</text>
-<text x="14.676" y="98.876" font-size="2">OpenFC-Lite-Mini rev3.4, 1a8a29a0, 3 mm, this side up</text>
+<text x="71.8" y="22" font-size="4">SLOT A</text>
+<text x="168.476" y="22" font-size="4">SLOT B</text>
+<text x="6.676" y="65" font-size="3">FC-20 nest</text>
+<text x="6.676" y="68.5" font-size="2">OpenFC-Lite-Mini rev3.4, 1a8a29a0, 3 mm, this side up</text>
 </g></svg>

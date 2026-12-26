@@ -83,7 +83,7 @@ def step(m, path):
 
     for p in m["plates"]:
         dx = 160 if p["beside"] else 0
-        z = m["heights"]["base"] + 20 if p["beside"] else p["z"]
+        z = m["heights"]["base"] - 15 + 20 if p["beside"] else p["z"]        # on the table, like the feet of the base
         at = lambda pts: [(x + dx, y) for x, y in pts]
         body = prism(loop(at(p["contours"][0]), z), [loop(at(c), z) for c in p["contours"][1:]] + [round_(x + dx, y, d, z) for x, y, d, _, _ in p["holes"]], (0, 0, p["t"]))
         add(p["name"], body, "fr4" if "FR4" in p["material"] else "acrylic")
@@ -92,7 +92,8 @@ def step(m, path):
         build.MakeCompound(comp)
         for q in i["prims"]:
             z0, z1 = q[-2:]
-            holes = [round_(c[1], c[2], c[3], z0) for c in i["cut"] if c[3]]
+            inside = lambda c: q[0] != "box" or q[1] < c[1] < q[3] and q[2] < c[2] < q[4]      # a hole beside this body cuts nothing
+            holes = [round_(c[1], c[2], c[3], z0) for c in i["cut"] if c[3] and inside(c)]
             if q[0] == "cyl":
                 s = prism(round_(q[1], q[2], q[3], z0), holes, (0, 0, z1 - z0))
             elif q[0] == "hex":
@@ -167,6 +168,24 @@ class Svg:
         open(path, "w").write('<svg xmlns="http://www.w3.org/2000/svg" width="%.2fmm" height="%.2fmm" viewBox="0 0 %.3f %.3f">%s</svg>' % (self.w, self.h, self.w, self.h, "".join(self.out)))
 
 
+def places(at):
+    """Where holes of one kind are, in words: ± only when all four mirror images are there."""
+    pts = {(round(x, 2) + 0.0, round(y, 2) + 0.0) for x, y in at}
+    xs, ys = sorted({x for x, _ in pts}), sorted({y for _, y in pts})
+    words = lambda vs: " and ".join(num(v) for v in vs)
+    if pts == {(x, y) for x in xs for y in ys}:              # a grid
+        def sign(a, vs):
+            if vs != [-v for v in reversed(vs)] or vs == [0]:
+                return "%s %s" % (a, words(vs))
+            return "%s %s±%s" % (a, "0 and " if 0 in vs else "", words([v for v in vs if v > 0]))
+        return "%s, %s" % (sign("x", xs), sign("y", ys))
+    if all((-x, y) in pts and (x, -y) in pts for x, y in pts):
+        quarter = sorted((x, y) for x, y in pts if x >= 0 and y >= 0)
+        if len(quarter) < 5:
+            return ", ".join("x ±%s y ±%s" % (num(x), num(y)) for x, y in quarter)
+    return ", ".join("x %s y %s" % (num(x), num(y)) for x, y in sorted(pts)) if len(pts) < 7 else "see the DXF"
+
+
 def plate_view(p, path, scale):
     """One plate with its outer size and its hole pattern."""
     pad = 13 / scale
@@ -181,8 +200,7 @@ def plate_view(p, path, scale):
     s.save(path)
     rows = []
     for (d, what), at in kinds.items():
-        xs, ys = sorted({round(abs(x), 2) for x, _ in at}), sorted({round(abs(y), 2) for _, y in at})
-        pos = "" if "table" in what or len(at) < 2 else ", ".join("%s%s" % (a, " and ".join(num(v) for v in vs)) for a, vs in (("x ±", xs), ("y ±", ys)) if len(vs) < 3)
+        pos = "" if "table" in what else places(at)
         rows.append((len(at), d, what, pos))
     return rows
 
@@ -233,10 +251,10 @@ def front_view(m, path, size):
     """The fixture from the front, press closed, with the heights above the pin plate."""
     h = m["heights"]
     x1 = max(p["w"] for p in m["plates"]) / 2
-    z0 = min(p["z"] for p in m["plates"] if not p["beside"]) - (5 if h else 18)
+    z0 = min(p["z"] for p in m["plates"] if not p["beside"]) - (16 if h else 18)
     z1 = max([p["z"] + p["t"] for p in m["plates"]] + [q[-1] if q[0] != "ycyl" else q[3] + q[4] / 2 for i in m["asm"] for q in i["prims"]]) + (3 if h else 26)
-    k = min(size[1] / (z1 - z0), size[0] / (2 * x1 + 90))
-    s = Svg(-x1 - 5, z0, x1 + 85, z1, k)
+    k = min(size[1] / (z1 - z0), size[0] / (2 * x1 + 100))
+    s = Svg(-x1 - 5, z0, x1 + 95, z1, k)
     bars = []
     grey = {"steel": "#d3d6da", "screw": "#8a8d91", "brass": "#e8d3a0", "gold": "#e0a830", "pom": "#fafafa", "cast": "#b8bbc0", "grip": "#d99", "rubber": "#777"}
     for i in m["asm"]:
@@ -257,7 +275,7 @@ def front_view(m, path, size):
         s.path([[(a, c), (b, c), (b, d), (a, d)]], fill=col, width=0.15)
     if h:
         step = 6.2 / k
-        marks = sorted([(p["z"], "%s, %s mm" % (p["name"].replace("-", " "), num(p["t"]))) for p in m["plates"] if not p["beside"]] + [(h["stop"], "board, %s mm" % num(m["board"][2]))])
+        marks = sorted((p["z"], "%s, %s mm" % (p["name"].replace("-", " "), num(p["t"])) + ("; board, %s mm" % num(m["board"][2]) if p["z"] == h["stop"] else "")) for p in m["plates"] if not p["beside"])
         y = -1e9
         for z, what in marks:
             y = max(y + step, z + 1)
@@ -292,6 +310,7 @@ def table(head, rows, widths=None):
 
 def drawing(m, picture, path):
     st, b = m["station"], m["boards"][0]
+    h = m["heights"]
     title = "Test fixture %s for %s %s" % (st, NAMES[b["sku"]], b["rev"])
     with tempfile.TemporaryDirectory() as t:
         out = TYP.replace("{title}", typ(title)).replace("{source}", "board file %s" % m["source"]["commit"][:8])
@@ -300,34 +319,37 @@ def drawing(m, picture, path):
         parts = table(["Part", "Qty", "Size", "Fits"], [[p["item"], p["qty"], p["spec"], p["sets"]] for p in m["parts"]], "(auto, auto, 1fr, auto)")
         plates = [[p["name"].replace("-", " "), num(p["t"]) + " mm", "%s x %s mm" % (num(p["w"]), num(p["h"])), p["material"]] for p in m["plates"]]
         if m["heights"]:
-            parts += "\n#v(1mm) Other spring pins: the hole follows the receptacle, the support thickness and the length of the %s follow the pin." % ("blade" if any(r["group"] == "blade" for r in m["rows"]) else "pushers" if any(r["group"] == "pusher" for r in m["rows"]) else "press travel")
-        sheet1 = table(["Plate", "Thickness", "Size", "Material"], plates, "(auto, auto, auto, 1fr)")
-        out += "#head[%s][Dimensions in mm. Heights are above the %s.]\n" % (typ(title), "pin plate" if m["heights"] else "base plate")
+            press = "the pushers" if any(r["group"] == "pusher" for r in m["rows"]) else "the blade" if any(r["group"] == "blade" for r in m["rows"]) else ""
+            notes = "\n#v(3mm) #text(10pt)[*Setting:* a board in the nest, clamp locked. Turn the two M8 nuts until the press plate stands %s mm above the pin plate%s. Lock the nuts.]\n" % (num(h["press"]), " and %s just touch%s the board" % (press, "" if press.endswith("s") else "es") if press else "")
+            notes += "\n#v(1mm) #text(10pt)[*Other spring pins:* the hole follows the receptacle, the support thickness and the length of the %s follow the pin.]" % ("blade" if any(r["group"] == "blade" for r in m["rows"]) else "pushers" if any(r["group"] == "pusher" for r in m["rows"]) else "press travel")
+        sheet1 = table(["Plate", "Thickness", "Size", "Material"], plates, "(auto, auto, auto, 1fr)") + (notes if h else "")
+        out += "#head[%s][Dimensions in mm. Heights are above the %s. Files: %s]\n" % (typ(title), "pin plate" if m["heights"] else "base plate", typ("github.com/OpenDrone-hw/OpenDrone-Fixtures/tree/main/Station-Plates/" + st))
         if m["heights"]:
             out += '#grid(columns: (1fr, 1.15fr), gutter: 8mm, [#image("p.jpg", width: 100%%, height: 118mm, fit: "contain") #v(2mm) %s], [#image("front.svg") #v(2mm) %s])\n' % (sheet1, parts)
         else:
             out += '#grid(columns: (1.25fr, 1fr), gutter: 8mm, [#image("p.jpg", width: 100%%) #v(2mm) #image("front.svg", width: 100%%)], [%s #v(3mm) %s])\n' % (sheet1, parts)
         for p in m["plates"]:
-            if any(r["plate"] == p["name"] and r.get("pin") in ("P75", "P100") for r in m["rows"]):
+            if any(r["plate"] == p["name"] and r.get("pin") in ("PL75", "P100") for r in m["rows"]):
                 rows = pin_view(m, p, os.path.join(t, p["name"] + "_pins.svg"), 200)
-                tab = table(["No.", "Signal", "Pin", "Receptacle", "Above the plate", "Hole", "x", "y"],
+                tab = table(["No.", "Signal", "Pin", "Receptacle", "Out of the plate, to the board", "Hole", "x", "y"],
                             [[r["id"], r["net"] or r["group"], r["pin"], r.get("receptacle", ""), num(r["set_mm"]) if "set_mm" in r else "", num(r["hole"]), "%.2f" % r["x"], "%.2f" % r["y"]] for r in rows])
                 for item in m["asm"]:
                     if item["name"] == "Blade":
                         holes = blade_view(item, os.path.join(t, "blade.svg"))
-                        tab += '\n#v(6mm) #text(10pt)[*Blade* #h(2mm) POM, milled, %s. From the front, from the side, from below.]\n#image("blade.svg")' % holes
-                out += '#pagebreak()\n#head[%s][Seen from above, front at the bottom. x and y from the middle of the plate. Dashed: outline of the board.]\n#grid(columns: (auto, 1fr), gutter: 8mm, image("%s_pins.svg"), text(8pt)[%s])\n' % (
+                        tab += '\n#v(6mm) #text(10pt)[*Blade* #h(2mm) POM, milled. %s, countersunk 90 degrees from below for M3. Views: front, side, from below.]\n#image("blade.svg")' % holes
+                out += '#pagebreak()\n#head[%s][Seen from above, front at the bottom. x and y from the middle of the plate. Dashed: outline of the board.]\n#grid(columns: (auto, 1fr), gutter: 8mm, image("%s_pins.svg"), text(10pt)[%s])\n' % (
                     typ(p["name"].replace("-", " ").capitalize()), p["name"], tab)
         scale = 0.7 if m["heights"] else 0.62
         cells = []
         for p in m["plates"]:
             holes = plate_view(p, os.path.join(t, p["name"] + ".svg"), min(scale, 77 / p["w"] if m["heights"] else scale))
-            cells.append('[*%s* #h(2mm) %s mm, %s\\ #image("%s.svg")\n#text(7.5pt)[%s]]' % (typ(p["name"].replace("-", " ")), num(p["t"]), typ(p["material"]), p["name"],
+            pocket = "pocket: outline of the board + %s mm \\ " % num(m["params"]["pocket_clearance" if not st.startswith("RX") else "rx_pocket_clearance"]) if p["name"] == "nest" else ""
+            cells.append('[*%s* #h(2mm) %s mm, %s\\ #text(8pt)[%s]\\ #image("%s.svg")\n#text(9pt)[%s%s]]' % (typ(p["name"].replace("-", " ")), num(p["t"]), typ(p["material"]), typ("%s_%s.dxf" % (st, p["name"])), p["name"], pocket,
                          " \\ ".join(typ("%d x hole %s: %s%s" % (n, num(d), w, " (%s)" % pos if pos else "")) for n, d, w, pos in holes)))
         per = 4 if m["heights"] else 2
         for k in range(0, len(cells), 2 * per):
             chunk = cells[k:k + 2 * per]
-            out += "#pagebreak()\n#head[Plates][Contours in the DXF files. Seen from above, front at the bottom.]\n#grid(columns: %d, column-gutter: 5mm, row-gutter: 6mm, %s)\n" % (per, ", ".join(chunk))
+            out += "#pagebreak()\n#head[Plates][Seen from above, front at the bottom. Every contour is in the DXF file, 1:1. Tolerance ±0.1 mm, position of a drilled hole ±0.05 mm.]\n#grid(columns: %d, column-gutter: 5mm, row-gutter: 6mm, %s)\n" % (per, ", ".join(chunk))
         f = os.path.join(t, "d.typ")
         open(f, "w").write(out)
         r = subprocess.run(["typst", "compile", f, path], capture_output=True, text=True)

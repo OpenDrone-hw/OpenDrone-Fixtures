@@ -32,4 +32,6 @@
 <circle cx="66.5" cy="43.4" r="1.6"/>
 </g><g fill="none" stroke="#008000" stroke-width="0.1">
 </g><g fill="#0000ff" font-family="sans-serif">
+<text x="28" y="13" font-size="3">RX-MONO press</text>
+<text x="28" y="16.5" font-size="2">OpenRX-Mono rev2.3, 9da4aaad, 8 mm, this side up</text>
 </g></svg>

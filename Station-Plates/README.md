@@ -37,11 +37,12 @@ at the bottom.
 ## Press fixture (ESC and RX)
 
 One frame for all four: 4 guide rods, a press plate on linear bushings, a
-push-pull toggle clamp on the bridge. Heights in mm above the pin plate, press closed:
+push-pull toggle clamp on the bridge, a base on rubber feet. The two M8 nuts at the
+clamp set the height of the press plate. Heights in mm above the pin plate, press closed:
 
 | Plate | ESC | RX-LITE-UFL | RX-MONO |
 |---|---|---|---|
-| bridge, 8 mm | 117 | 117 | 117 |
+| bridge, 8 mm | 127 | 127 | 127 |
 | clamp plate, 8 mm | 52.6 | 52 | 52 |
 | press, 8 mm | 14.6 | 14 | 14 |
 | nest | 5 to 10 | 5 to 8 | 5 to 10 |
@@ -55,7 +56,7 @@ push-pull toggle clamp on the bridge. Heights in mm above the pin plate, press c
 | How the board lies | contact face down, MCU side up, battery pads to the front | antenna plug and LED up, to the front | antenna plug and LED up, to the front |
 | Found by | 2 locating pins in its mount holes | pocket of the nest, outline + 0.1 mm | pocket of the nest, outline + 0.1 mm |
 | Rests on | 4 ledges beside the mount holes | the castellated edge and the free rim | the castellated edge and the free rim |
-| Pressed by | 4 POM pushers above the ledges | its spring pins | a POM blade on the castellated edge |
+| Pressed by | 4 POM pushers above the ledges | its spring pins | a POM blade on the castellated edge, held by 2 countersunk screws from below |
 | Antenna cable | | 4 mm slot in the nest | 4 mm slot in the nest |
 | LED | | window in the press plate | window in the press plate |
 
@@ -76,8 +77,9 @@ I/O pins.
 ## Controller board fixture (FC)
 
 Two pockets, component side with the LEDs up. Beside each pocket lies the motor
-driver board that powers it, screwed to the base with its contact face down, so
-the 8-pin cable runs straight from board to board. USB-C goes in from the front,
+driver board that powers it, contact face down, so the 8-pin cable runs straight
+from board to board. It hangs in its own rubber mounts: its pads and parts are
+closer to the holes than a spacer or a nut is wide. USB-C goes in from the front,
 the memory card from the back. The support is 6 mm thick because a USB-C plug
 reaches about 5 mm below the board.
 
@@ -89,10 +91,11 @@ catalogues they come from. Drill the receptacle holes, do not laser cut them.
 | Pin | Used for | Receptacle | Hole |
 |---|---|---|---|
 | P100, crown tip 1.5 mm, 33.3 mm long | battery and phase pads | R100, no collar | 1.75 mm (1.70 to 1.75) |
-| P75, spear tip, 33.3 mm long | signals, programming, receivers | R75, no collar | 1.40 mm (1.35 to 1.40) |
+| PL75 (the long P75), spear tip, 33.3 mm long | signals, programming, receivers | RL75, no collar | 1.40 mm (1.35 to 1.40) |
 
 Both pins stand 8.3 mm out of their receptacle and work at 3.3 of their 6.3 mm
-stroke. GND receptacles of the ESC stand 1 mm higher, so ground makes first. With
+stroke. GND receptacles of the ESC stand 1 mm higher and work at 4.3 mm, so ground
+makes first. Receptacles in a press plate stand 3 mm out of its lower side. With
 other pins the hole follows the receptacle; the support thickness, the 1 mm of
 the GND pins and the length of pushers and blade follow the pin.
 
@@ -105,17 +108,19 @@ is shifted along its pad; the receptacles then stand 1.80 mm apart.
 # KPY: KiCad's bundled Python (repository AGENTS.md). From the repository root
 # inside the workspace; from a worktree elsewhere add --workspace <workspace root>.
 $KPY Station-Plates/generate.py                       # plates, contact list, manifest
-$KPY Station-Plates/generate.py ESC-30 --set kerf=0.08
 $KPY Station-Plates/check.py                          # the written files against the released boards
 python3 Station-Plates/package.py --boards <folder>   # all of the above files, with STEP, drawing and pictures
 ```
 
-Every size is in the `P` block at the top of `generate.py`. The board comes from
+The contours are nominal: the workshop compensates its own kerf, or run
+`generate.py` with `--set kerf=0.08`. Every size is in the `P` block at the top of
+`generate.py`. The board comes from
 the newest release folder `production/boards/<SKU>/<rev>/` of the workspace and its
 `SOURCE.json`, read with `git show` into a temporary file.
 
-`generate.py` fails when a pin tip is not on copper, comes within 0.2 mm of a part,
-or two holes leave less than 0.4 mm. `check.py` uses none of its code: it reads the
-DXF files and the contact list, finds the one way to lay the board that puts every
-pin on the net in the list, and tests support, pushers, pocket and openings against
-the parts on the board.
+`generate.py` writes nothing when a pin tip is not on copper or comes within 0.2 mm
+of a part, or when two holes leave less than 0.4 mm. `check.py` uses none of its
+code: it reads the DXF files and the contact list, finds the one way to lay the
+board that puts every pin on the net in the list, and tests hole sizes, support,
+pushers, blade, pocket, openings and the ways for plugs and cables against the
+released boards.

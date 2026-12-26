@@ -60,10 +60,11 @@ def set_workspace(root):
 
 
 # ---------------------------------------------------------------- parameters
-# All lengths in mm. Hole sizes are nominal; set `kerf` to the laser's kerf so a
-# hole cut at d - kerf comes out at d. Receptacle holes are drilled, never cut.
+# All lengths in mm. Contours are nominal: a workshop compensates its own kerf. For
+# one that does not, set `kerf` to the laser's kerf: holes and pockets are drawn
+# that much smaller. Receptacle holes are drilled, never cut.
 P = {
-    "kerf": 0.0,                 # subtracted from every cut hole, added to every pocket
+    "kerf": 0.0,                 # subtracted from every cut hole and from the pocket of a nest
     "min_wall": 1.5,             # thinner material between or inside cut-outs is cut away
     "nest_wall": 6.0,            # the same for the pocket of a nest: straight walls, no fingers
     "min_web": 0.4,              # material left between two receptacle holes
@@ -71,8 +72,8 @@ P = {
     "part_clear": 0.2,           # pin, stop, pusher or blade to the nearest part
     # press frame, the same for every station with spring pins
     "plate": 110.0,              # pin, support, nest, press and bridge plate
-    "base": 160.0,               # base plate, screwed to the bench
-    "bench_screw_d": 6.5,
+    "base": 160.0,               # base plate, on rubber feet: the screw heads are below it
+    "foot_d": 6.5,               # M6 stud of a foot
     "rod_d": 8.0,                # guide rod, M5 thread in both ends
     "rod_inset": 14.0,           # rod centre from the plate edge
     "rod_fit": 0.1,              # slide fit in the pin, support and nest plate
@@ -86,16 +87,16 @@ P = {
     "clamp_screw_d": 8.4,
     # heights
     "base_gap": 45.0,            # standoff between base and pin plate: receptacle tail and wire
-    "rod_len": 170.0,
+    "rod_len": 180.0,
     "yoke_gap": 30.0,            # standoff between press plate and clamp plate
     "press_gap": 8.0,            # press plate to the pressed board: pusher rod or blade
     # pins
     "power_pins_per_pad": 2,
     "power_hole": PARTS["P100"]["receptacle"]["hole"],
     "phase_hole": PARTS["P100"]["receptacle"]["hole"],
-    "signal_hole": PARTS["P75"]["receptacle"]["hole"],
-    "swd_hole": PARTS["P75"]["receptacle"]["hole"],
-    "rx_pin_hole": PARTS["P75"]["receptacle"]["hole"],
+    "signal_hole": PARTS["PL75"]["receptacle"]["hole"],
+    "swd_hole": PARTS["PL75"]["receptacle"]["hole"],
+    "rx_pin_hole": PARTS["PL75"]["receptacle"]["hole"],
     "gnd_set": 1.0,              # GND receptacles stand this much higher, so ground makes first
     "swd_set": 3.0,              # press-plate receptacles stand this much below the plate
     # motor driver board (ESC)
@@ -138,7 +139,8 @@ P = {
     "fc_card_out": 13.0,         # card and finger beyond the board edge
     "fc_esc_gap": 18.0,          # board edge to the edge of the motor driver board that powers it
     "fc_esc_clear": 3.0,
-    "fc_esc_z": 5.0,             # its standoffs
+    "fc_esc_z": 5.0,             # its lower side above the base: spacer and half a rubber mount
+    "fc_mount": 6.6,             # rubber mount in the holes of that board, height
     "fc_group_gap": 18.0,
     "fc_wire_d": 10.0,           # supply wires of the motor driver board, down through the base
     "fc_front": 50.0,            # pocket to the front edge: plug and cable lie in the slot
@@ -149,7 +151,7 @@ P = {
 STATIONS = {
     "ESC-20": {"kind": "esc", "sku": "OpenESC-20x20", "contact_fp": "4in1ESC"},
     "ESC-30": {"kind": "esc", "sku": "OpenESC-30x30", "contact_fp": "4in1ESC30x30"},
-    "FC-20": {"kind": "fc", "sku": "OpenFC-Lite-Mini", "helper": "OpenESC-20x20", "helper_screw": 2.7, "helper_thread": "M2.5"},
+    "FC-20": {"kind": "fc", "sku": "OpenFC-Lite-Mini", "helper": "OpenESC-20x20", "helper_screw": 2.2, "helper_thread": "M2"},
     "FC-30": {"kind": "fc", "sku": "OpenFC-Lite", "helper": "OpenESC-30x30", "helper_screw": 3.2, "helper_thread": "M3"},
     "RX-LITE-UFL": {"kind": "rx", "sku": "OpenRX-Lite-UFL"},
     "RX-MONO": {"kind": "rx", "sku": "OpenRX-Mono"},
@@ -400,18 +402,20 @@ class Plate:
 
 
 def label(plate, station, rev, src):
-    """Two engraved lines on the first solid spot, back edge first."""
-    lines = ["%s %s" % (station, plate.name), "%s %s, %s, %g mm, this side up" % (STATIONS[station]["sku"], rev, src["commit"][:8], plate.t)]
+    """What the plate is, engraved on the first solid spot, back edge first. False: no room."""
+    sku = STATIONS[station]["sku"]
     solid_ = chains_to_set(plate.contours()[:1])
     solid_.BooleanSubtract(union(chains_to_set(plate.contours()[1:]), discs([(x, y, d + 3) for x, y, d, _, _ in plate.holes]),
                                  *[rect_set(x, y - 1, x + 0.62 * s * len(t), y + s) for x, y, s, t in plate.text]))
-    w, h = 0.62 * 2.0 * len(lines[1]), 9.0
-    for y in (plate.h / 2 - h - 3, -plate.h / 2 + 3, 12):
-        for x in range(int(-plate.w / 2 + 4), int(plate.w / 2 - w - 3), 2):
-            box = rect_set(x, y, x + w, y + h)
-            if w * h - overlap(box, solid_) < 0.5:
-                plate.text += [(x, y + 5, 3.0, lines[0]), (x, y + 1, 2.0, lines[1])]
-                return
+    for lines in (["%s %s" % (station, plate.name), "%s %s, %s, %g mm, this side up" % (sku, rev, src["commit"][:8], plate.t)],
+                  ["%s %s" % (station, plate.name), "%s %s" % (sku, rev), "%s, %g mm, this side up" % (src["commit"][:8], plate.t)]):
+        w, h = 0.62 * max(3.0 * len(lines[0]), *(2.0 * len(t) for t in lines[1:])), 3.0 * len(lines) + 3
+        for y in [plate.h / 2 - h - 3 - 2 * k for k in range(int((plate.h - h - 6) / 2) + 1)]:
+            for x in range(int(-plate.w / 2 + 4), int(plate.w / 2 - w - 3), 2):
+                if w * h - overlap(rect_set(x, y, x + w, y + h), solid_) < 0.5:
+                    plate.text += [(x, y + h - 4, 3.0, lines[0])] + [(x, y + h - 4 - 3.5 * (k + 1), 2.0, t) for k, t in enumerate(lines[1:])]
+                    return True
+    return False
 
 
 def min_web(holes):
@@ -467,13 +471,13 @@ class Press:
     def rest(self):
         """Base, clamp plate and bridge: the same for every press station."""
         b = P["base"]
-        base = Plate("base", 8, b, b, self.base_z, ACRYLIC, "Base: guide rods and standoffs screw on from below; screw it to the bench")
+        base = Plate("base", 8, b, b, self.base_z, ACRYLIC, "Base: guide rods and standoffs screw on from below; stands on four rubber feet")
         for x, y in four(self.r, self.r):
             base.hole(x, y, P["rod_screw_d"], "M5 guide rod")
         for x, y in four(P["stack_x"], P["stack_y"]):
             base.hole(x, y, P["m4_d"], "M4 standoff %g mm" % P["base_gap"])
         for x, y in four(b / 2 - 10, b / 2 - 10):
-            base.hole(x, y, P["bench_screw_d"], "M6 bench screw")
+            base.hole(x, y, P["foot_d"], "M6 rubber foot")
         clamp = Plate("clamp-plate", 8, 2 * P["yoke_x"] + 16, 2 * P["yoke_y"] + 20, self.press_z + 8 + P["yoke_gap"], ACRYLIC,
                       "Clamp plate: on four standoffs above the press plate, so the pin tails stay free; the clamp's M8 bolt goes through the middle")
         for x, y in four(P["yoke_x"], P["yoke_y"]):
@@ -493,7 +497,13 @@ class Press:
             n(PARTS["clamp"]["name"], 1, PARTS["clamp"]["order"], "%g mm hole in the bridge" % PARTS["clamp"]["collar_hole"]),
             n("Hex standoff", 4, "M4 x %g, female-female (base to pin plate)" % P["base_gap"]),
             n("Hex standoff", 4, "M4 x %g, female-female (press to clamp plate)" % P["yoke_gap"]),
-            n("Screws", 1, "8 M5 x 16, 12 M4 x 14, 4 M4 x 25, 16 M3 x 16 with nuts, 1 M8 x 35 with 2 nuts"),
+            n("Rubber foot with M6 stud and nut", 4, "20 x 15 mm, stud 18 mm", "under the base"),
+            n("Screw", 8, "M5 x 16", "guide rods, through base and bridge"),
+            n("Screw", 8, "M4 x 14", "standoffs, through base and clamp plate"),
+            n("Screw, button head", 4, "M4 x 14, head 2.2 mm", "standoffs, through the press plate from below"),
+            n("Screw, button head", 4, "M4 x 25, head 2.2 mm", "standoffs, through nest, support and pin plate"),
+            n("Screw with nut", 16, "M3 x 16", "bushings, nut below the press plate"),
+            n("Screw with 2 nuts", 1, "M8 x 40", "clamp plate to the plunger, one nut each"),
         ]
 
 
@@ -505,13 +515,13 @@ def tip_radius(kind):
 
 def pin_row(plate, x, y, group, ref, net, kind, set_mm, margin, clear):
     r = PARTS[kind]["receptacle"]
-    return {"plate": plate, "group": group, "ref": ref, "net": net, "pin": kind, "receptacle": "R" + kind[1:],
+    return {"plate": plate, "group": group, "ref": ref, "net": net, "pin": kind, "receptacle": r["order"].split(",")[0],
             "set_mm": set_mm, "x": x, "y": y, "hole": r["hole"], "copper": margin, "clear": clear}
 
 
 def pin_parts(rows, pr):
     out = []
-    for k in ("P100", "P75"):
+    for k in ("P100", "PL75"):
         n = sum(1 for r in rows if r.get("pin") == k)
         if n:
             p, r = PARTS[k], PARTS[k]["receptacle"]
@@ -574,16 +584,19 @@ def press_solids(pr):
     top = max(pl.z + pl.t for pl in pr.stack)
     for x, y in four(P["stack_x"], P["stack_y"]):
         out.append(hexagon("Standoff M4", x, y, 7, pr.base_z + 8, -8, "brass"))
-        out.append(cyl("Screw M4", x, y, 7, top, top + 4, "screw"))
+        out.append(cyl("Stack screw M4", x, y, 7.6, top, top + 2.2, "screw"))
         out.append(cyl("Screw M4", x, y, 7, pr.base_z - 4, pr.base_z, "screw"))
+    for x, y in four(P["base"] / 2 - 10, P["base"] / 2 - 10):
+        out.append(cyl("Rubber foot", x, y, 20, pr.base_z - 15, pr.base_z, "rubber"))
+        out.append(hexagon("Nut M6", x, y, 10, pr.base_z + 8, pr.base_z + 13, "screw"))
     for x, y in four(P["yoke_x"], P["yoke_y"]):
         out.append(hexagon("Standoff M4", x, y, 7, zp + 8, zc, "brass"))
         out.append(cyl("Screw M4", x, y, 7, zc + 8, zc + 12, "screw"))
-        out.append(cyl("Screw M4", x, y, 7, zp - 4, zp, "screw"))
+        out.append(cyl("Screw M4", x, y, 7.6, zp - 2.2, zp, "screw"))
     c = PARTS["clamp"]
     tip = zb + 8 - c["collar_len"] - c["reach"]
     out += [
-        cyl("Bolt M8", 0, 0, 8, zc - 5, tip + 12, "steel"), hexagon("Bolt M8", 0, 0, 13, zc - 5.3, zc, "steel"), hexagon("Nut M8", 0, 0, 13, zc + 8, zc + 12, "steel"),
+        cyl("Bolt M8", 0, 0, 8, zc - 5, tip + 12, "steel"), hexagon("Bolt M8", 0, 0, 13, zc - 5.3, zc, "steel"), hexagon("Nut M8", 0, 0, 13, zc + 8, zc + 14.5, "steel"), hexagon("Nut M8", 0, 0, 13, tip - 6.5, tip, "steel"),
         cyl("Clamp plunger", 0, 0, c["plunger_d"], tip, zb, "steel"),
         cyl("Toggle clamp", 0, 0, 20, zb + 8 - c["collar_len"], zb + 8, "steel"),
         hexagon("Toggle clamp", 0, 0, c["nut_af"], zb - c["nut_t"], zb, "steel"),
@@ -597,7 +610,7 @@ def pin_solids(rows, pr):
     """Receptacles and pins with the press closed: tips on the board."""
     out = []
     for r in rows:
-        if r.get("pin") not in ("P100", "P75"):
+        if r.get("pin") not in ("P100", "PL75"):
             continue
         p, c, x, y = PARTS[r["pin"]], PARTS[r["pin"]]["receptacle"], r["x"], r["y"]
         s, z, board = (1, 0.0, pr.stop) if r["plate"] == "pin-plate" else (-1, pr.press_z, pr.top)
@@ -789,7 +802,7 @@ def build_esc(station, cfg, rev, board, src):
 
     pin = pr.fixed("pin-plate", 8, -8, RIGID, "Pin plate: spring pins up into the contact face, two locating pins")
     for num, net, group, x, y, margin in contacts:
-        kind = "P75" if group == "signal" else "P100"
+        kind = "PL75" if group == "signal" else "P100"
         px, py = f(x, y)
         pin.hole(px, py, PARTS[kind]["receptacle"]["hole"], "%s %s" % (kind, esc_net(net)), drill=True)
         rows.append(pin_row("pin-plate", px, py, group, "pad %d" % num, esc_net(net), kind, P["gnd_set"] if net == "GND" else 0.0,
@@ -818,7 +831,7 @@ def build_esc(station, cfg, rev, board, src):
     support.cut(f.chains(window))
 
     nest = pr.fixed("nest", P["nest_t"], P["esc_support_t"], ACRYLIC, "Nest: loading guide for the board, contact face down, battery pads to the front")
-    pocket = cut_thin(inflate(outline_set(board), P["pocket_clearance"] + P["kerf"] / 2), P["nest_wall"])
+    pocket = cut_thin(inflate(outline_set(board), P["pocket_clearance"] - P["kerf"] / 2), P["nest_wall"])
     ways = wrong_ways(board, pocket)
     pocket = union(pocket, rect_set(cx - bw / 2 - 9, cy - 6, cx + bw / 2 + 9, cy + 6))   # finger notches
     nest.cut(f.chains(pocket))
@@ -828,8 +841,8 @@ def build_esc(station, cfg, rev, board, src):
     press = pr.press(RIGID, "Press plate: on bushings; programming pins and four pushers")
     for ref, net, x, y, margin in swd:
         px, py = f(x, y)
-        press.hole(px, py, P["swd_hole"], "P75 %s" % net, drill=True)
-        rows.append(pin_row("press", px, py, "programming", ref, net, "P75", P["swd_set"], margin, reach(up, x, y) - tip_radius("P75")))
+        press.hole(px, py, P["swd_hole"], "PL75 %s" % net, drill=True)
+        rows.append(pin_row("press", px, py, "programming", ref, net, "PL75", P["swd_set"], margin, reach(up, x, y) - tip_radius("PL75")))
     pushers = []
     for x, y, *_ in spots:
         px, py = f(x, y)
@@ -839,8 +852,8 @@ def build_esc(station, cfg, rev, board, src):
                      "x": px, "y": py, "hole": P["pusher_d"]})
     base, clamp, bridge = pr.rest()
 
-    m = P["motor_pitch"]
-    motor = Plate("motor-plate", 5, 2 * m + 10, 2 * m + 10, 0, ACRYLIC, "Motor plate: four brushless motors without propellers; M3 screws from below")
+    m, thread = P["motor_pitch"], "M%.0f" % (P["motor_screw_d"] - 0.2)
+    motor = Plate("motor-plate", 5, 2 * m + 10, 2 * m + 10, 0, ACRYLIC, "Motor plate: four brushless motors without propellers; %s screws from below" % thread)
     motor.beside = True
     for k, (mx, my) in enumerate(((-m / 2, m / 2), (m / 2, m / 2), (-m / 2, -m / 2), (m / 2, -m / 2))):
         motor.hole(mx, my, P["motor_centre_d"], "shaft, motor %d" % (k + 1))
@@ -856,7 +869,9 @@ def build_esc(station, cfg, rev, board, src):
     parts = pin_parts(rows, pr) + [
         {"item": "Locating pin", "qty": 2, "spec": "steel, %.1f mm x %g mm, chamfered tip" % (dowel, P["dowel_len"]), "sets": "mount hole %.1f mm" % mounts[0][2]},
         {"item": "Pusher", "qty": 4, "spec": "POM rod, %g mm x %g mm" % (P["pusher_d"], 8 + P["press_gap"]), "sets": "%g mm out of the press plate" % P["press_gap"]},
-    ] + pr.frame_parts() + [{"item": "Hex standoff", "qty": 4, "spec": "M4 x 20 (motor plate)", "sets": ""}]
+    ] + pr.frame_parts() + [
+        {"item": "Hex standoff with screw", "qty": 4, "spec": "M4 x 20, male-female, screw M4 x 10", "sets": "motor plate"},
+        {"item": "Screw", "qty": 16, "spec": "%s x 8" % thread, "sets": "motors, through the motor plate from below"}]
     webs = {"pin-plate": min_web([h for h in pin.holes if h[4]]), "press": min_web([h for h in press.holes if h[4]])}
     asm = press_solids(pr) + pin_solids(rows, pr) + [cyl("Locating pin", x, y, dowel, -8, P["dowel_len"] - 8, "steel") for x, y in ((r["x"], r["y"]) for r in rows if r["group"] == "locating pin")] \
         + [cyl("Pusher", x, y, P["pusher_d"], pr.top, pr.press_z + 8, "pom") for x, y in pushers]
@@ -913,7 +928,7 @@ def build_fc(station, cfg, rev, board, src):
     H = P["fc_front"] + h + P["fc_back"]
     y0 = -H / 2 + P["fc_front"] + h / 2
     window = union(inflate(outline, -P["fc_ledge"]), part_boxes(board, pcbnew.B_Cu, c))
-    pocket = cut_thin(inflate(outline, P["pocket_clearance"] + P["kerf"] / 2), P["nest_wall"])
+    pocket = cut_thin(inflate(outline, P["pocket_clearance"] - P["kerf"] / 2), P["nest_wall"])
     base = Plate("base", 8, W, H, -8, ACRYLIC, "Base: on rubber feet; carries the motor driver boards, slots for the cable ties")
     support = Plate("support", P["fc_support_t"], W, H, 0, ACRYLIC, "Support: ledge under the board edge, open under the connectors")
     nest = Plate("nest", P["fc_nest_t"], W, H, P["fc_support_t"], ACRYLIC, "Nest: board pocket, slots for the USB-C plug, the 8-pin plug and the memory card")
@@ -921,7 +936,7 @@ def build_fc(station, cfg, rev, board, src):
     for x, y in four(W / 2 - 8, H / 2 - 8) + [(0, H / 2 - 8), (0, 8 - H / 2)]:
         for pl in (base, support, nest):
             pl.hole(x, y, P["m4_d"], "M4 screw")
-        asm += [cyl("Screw M4", x, y, 7, nest.z + nest.t, nest.z + nest.t + 4, "screw"), cyl("Rubber foot", x, y, 18, -18, -8, "rubber")]
+        asm += [cyl("Screw M4", x, y, 7, nest.z + nest.t, nest.z + nest.t + 4, "screw"), hexagon("Nut M4", x, y, 7, -11.2, -8, "screw")]
     for i in range(n):
         gx = -W / 2 + P["fc_margin"] + i * (group + P["fc_group_gap"])   # left edge of this pair of boards
         fx = gx + w / 2 if out > 0 else gx + group - w / 2
@@ -946,12 +961,15 @@ def build_fc(station, cfg, rev, board, src):
                 if mm(p.GetDrillSizeX()) >= 2.5 and not p.GetNumber().startswith("P"):
                     x, y = e(mm(p.GetPosition().x), mm(p.GetPosition().y))
                     if not any(math.dist((x, y), q[:2]) < 0.1 for q in base.holes):
-                        base.hole(x, y, cfg["helper_screw"], "%s standoff %g mm" % (cfg["helper_thread"], P["fc_esc_z"]))
-                        asm.append(hexagon("Standoff %s" % cfg["helper_thread"], x, y, 5, 0, P["fc_esc_z"], "brass"))
+                        base.hole(x, y, cfg["helper_screw"], "%s screw, motor driver board" % cfg["helper_thread"])
+                        m, z, half = float(cfg["helper_thread"][1:]), P["fc_esc_z"], (P["fc_mount"] - board_t(helper)) / 2
+                        asm += [cyl("Spacer", x, y, 2.2 * m, 0, z - half, "pom"), cyl("Rubber mount", x, y, 2.4 * m, z - half, z, "rubber"),
+                                cyl("Rubber mount", x, y, 2.4 * m, z + P["fc_mount"] - 2 * half, z - half + P["fc_mount"], "rubber"),
+                                hexagon("Nut", x, y, 2 * m, z - half + P["fc_mount"], z - half + P["fc_mount"] + 0.8 * m, "screw"), cyl("Screw", x, y, 1.9 * m, -8 - m, -8, "screw")]
         for s in (-1, 1):
             base.slot(fx + ux + s * 4.5, -H / 2 + 8, 2.5, 5)
-        nest.text.append((fx - w / 2, y0 + h / 2 + 4, 4.0, "SLOT %d" % (i + 1)))
-        rows.append({"plate": "nest", "group": "pocket", "ref": "slot %d" % (i + 1), "net": "", "pin": "outline + %.2f mm" % P["pocket_clearance"], "x": fx, "y": y0, "hole": ""})
+        nest.text.append((fx - w / 2, y0 + h / 2 + 4, 4.0, "SLOT %s" % "AB"[i]))
+        rows.append({"plate": "nest", "group": "pocket", "ref": "slot %s" % "AB"[i], "net": "", "pin": "outline + %.2f mm" % P["pocket_clearance"], "x": fx, "y": y0, "hole": ""})
         for ref, what, r in slots:
             rows.append({"plate": "support, nest", "group": "opening", "ref": ref, "net": what, "pin": "%g mm wide" % (P["fc_usb_w"] if ref == "USB1" else P["fc_card_w"] if ref == "Card1" else P["fc_plug_w"]),
                          "x": (r[0][0] + r[1][0]) / 2, "y": (r[0][1] + r[2][1]) / 2, "hole": ""})
@@ -962,19 +980,28 @@ def build_fc(station, cfg, rev, board, src):
             for p in hplug.Pads() for q in plug.Pads() if p.GetNumber() == q.GetNumber() and len(p.GetNumber()) == 1]})
     support.cut(low)
     nest.cut(high)
+    for x, y in [(x, y) for x in (-W / 2 + 11, 0, W / 2 - 11) for y in (-H / 2 + 24, H / 2 - 24)]:
+        if any(math.dist((x, y), q[:2]) < 10 + q[2] / 2 for q in base.holes) or abs(y) < 10:
+            bad.append("no room for the rubber foot at %.0f, %.0f" % (x, y))
+        asm.append(cyl("Rubber foot", x, y, 18, -18, -8, "rubber"))
     held = outline_set(board)
     held.BooleanSubtract(cut_thin(chains_to_set([[f.inv(p) for p in ch] for ch in low])))
     rest = held.Area() / 1e12
     if rest < 15:
         bad.append("only %.0f mm2 of the board rests on the support" % rest)
     parts = [
-        {"item": "Hex standoff with screws", "qty": 4 * n, "spec": "%s x %g, female-female (motor driver board)" % (cfg["helper_thread"], P["fc_esc_z"]), "sets": "mount holes of the motor driver board"},
-        {"item": "Screw with nut", "qty": 6, "spec": "M4 x 25 (base, support, nest)", "sets": ""},
-        {"item": "Rubber foot", "qty": 6, "spec": "18 mm x 10 mm, with screw hole M4", "sets": ""},
-        {"item": "Cable tie", "qty": n, "spec": "2.5 mm x 100 mm (USB-C cable to the base)", "sets": ""},
+        {"item": "Motor driver board", "qty": n, "spec": "%s, a tested board" % cfg["helper"], "sets": "contact face down, 8-pin plug to the pocket"},
+        {"item": "Rubber mount", "qty": 4 * n, "spec": "%s x %g mm, comes with that board" % (cfg["helper_thread"], P["fc_mount"]), "sets": "in its four holes: metal must not touch the board there"},
+        {"item": "Spacer, nylon", "qty": 4 * n, "spec": "for %s, %g mm high" % (cfg["helper_thread"], P["fc_esc_z"] - (P["fc_mount"] - board_t(helper)) / 2), "sets": "between base and rubber mount"},
+        {"item": "Screw with nut", "qty": 4 * n, "spec": "%s x 20" % cfg["helper_thread"], "sets": "from below, nut on the rubber mount"},
+        {"item": "Wires, red and black", "qty": n, "spec": "18 AWG, silicone", "sets": "battery pads, through the 10 mm hole, to the bench supply"},
+        {"item": "Switch", "qty": n, "spec": "on-off, 16 V DC, 2 A or more", "sets": "in each red wire, marked A and B"},
+        {"item": "Screw with nut", "qty": 6, "spec": "M4 x 25", "sets": "nest, support and base, nut below the base"},
+        {"item": "Rubber foot, self-adhesive", "qty": 6, "spec": "18 mm x 10 mm", "sets": "under the base, beside the nuts"},
+        {"item": "Cable tie", "qty": n, "spec": "2.5 mm x 100 mm", "sets": "USB-C cable to the base"},
     ]
     return {"plates": [base, support, nest], "rows": rows, "parts": parts, "asm": asm, "boards": boards, "webs": {}, "bad": bad, "press": None,
-            "ways": [], "size": (bw, bh), "t": bt, "rest": rest}
+            "helper": {"sku": cfg["helper"], "revision": hrev, "source": hsrc}, "ways": [], "size": (bw, bh), "t": bt, "rest": rest}
 
 
 # ------------------------------------------------------------------ RX
@@ -1069,10 +1096,10 @@ def build_rx(station, cfg, rev, board, src):
     for t in targets:
         px, py = f(t["x"], t["y"])
         target = press if above else pin
-        target.hole(px, py, P["rx_pin_hole"], "P75 %s" % rx_net(t["net"]), drill=True)
+        target.hole(px, py, P["rx_pin_hole"], "PL75 %s" % rx_net(t["net"]), drill=True)
         passes.append((t["x"], t["y"], P["rx_pass_d"], t["side"]))
-        rows.append(pin_row(target.name, px, py, "contact", t["ref"], rx_net(t["net"]), "P75", P["swd_set"] if above else 0.0,
-                            inside(copper(board, t["pads"], layer), t["x"], t["y"]), reach(parts_near, t["x"], t["y"]) - tip_radius("P75")))
+        rows.append(pin_row(target.name, px, py, "contact", t["ref"], rx_net(t["net"]), "PL75", P["swd_set"] if above else 0.0,
+                            inside(copper(board, t["pads"], layer), t["x"], t["y"]), reach(parts_near, t["x"], t["y"]) - tip_radius("PL75")))
 
     support = pr.fixed("support", P["rx_support_t"], 0, RIGID,
                        "Support: solid under the castellated edge, window under the parts on the lower side")
@@ -1090,7 +1117,7 @@ def build_rx(station, cfg, rev, board, src):
             bad.append("%s: the support does not carry the board under this contact" % t["ref"])
 
     nest = pr.fixed("nest", P["rx_nest_t"] if above else P["nest_t"], P["rx_support_t"], ACRYLIC, "Nest: board pocket, slot for the antenna cable to the front")
-    pocket = inflate(outline_set(board), P["rx_pocket_clearance"] + P["kerf"] / 2)
+    pocket = inflate(outline_set(board), P["rx_pocket_clearance"] - P["kerf"] / 2)
     ways = wrong_ways(board, pocket)
     jb = part_box(plug)
     (ax, ay), (bx, by) = f(jb[0], jb[1]), f(jb[2], jb[3])
@@ -1117,7 +1144,7 @@ def build_rx(station, cfg, rev, board, src):
         asm.append(solid("Blade", "pom", block(*flange, pr.press_z - fz, pr.press_z), block(*nose, pr.top, pr.press_z - fz + 0.01),
                          cut=[("cyl", x, nose[1] + 7.0, 3.2, pr.press_z - fz - 1, pr.press_z + 1) for x in (-9.5, 9.5)]))
         for x in (-9.5, 9.5):
-            asm.append(cyl("Screw M3", x, nose[1] + 7.0, 5.5, pr.press_z + 8, pr.press_z + 11, "screw"))
+            asm.append(hexagon("Nut M3", x, nose[1] + 7.0, 5.5, pr.press_z + 8, pr.press_z + 10.4, "screw"))
         back = nose[1] - 1.5
         lay = part_boxes(board, up)
         bl = chains_to_set([[f.inv(p) for p in rect(*nose)]])
@@ -1139,7 +1166,8 @@ def build_rx(station, cfg, rev, board, src):
     bad += pin_checks(rows)
     parts = pin_parts(rows, pr)
     if not above:
-        parts.append({"item": "Blade", "qty": 1, "spec": "POM, milled, see the drawing; 2 screws M3 x 14", "sets": "%g mm below the press plate" % P["press_gap"]})
+        parts.append({"item": "Blade", "qty": 1, "spec": "POM, milled, see the drawing", "sets": "%g mm below the press plate" % P["press_gap"]})
+        parts.append({"item": "Screw with nut, countersunk", "qty": 2, "spec": "M3 x 16", "sets": "blade, head flush in the blade, nut on the press plate"})
     parts += pr.frame_parts()
     webs = {("press" if above else "pin-plate"): min_web([h for h in (press if above else pin).holes if h[4]])}
     boards = [{"sku": cfg["sku"], "rev": rev, "x": 0, "y": 0, "z": pr.stop, "t": bt, "rot": 180 if f.c < 0 else 0, "flip": f.m, "outline": f.chains(outline_set(board))}]
@@ -1196,7 +1224,7 @@ def number(rows):
     """Contact numbers: 1, 2, ... for spring pins, a letter for the rest."""
     count = {}
     for r in rows:
-        key = "" if r.get("pin") in ("P100", "P75") and r["group"] != "programming" else \
+        key = "" if r.get("pin") in ("P100", "PL75") and r["group"] != "programming" else \
             {"programming": "S", "locating pin": "L", "pusher": "D", "blade": "B", "opening": "W", "pocket": "N"}[r["group"]]
         count[key] = count.get(key, 0) + 1
         r["id"] = "%s%d" % (key, count[key])
@@ -1222,7 +1250,7 @@ def write_station(station, cfg, rev, src, st):
     manifest = {
         "generated_by": "Station-Plates/generate.py",
         "station": station, "sku": cfg["sku"], "revision": rev,
-        "source": src,
+        "source": src, **({"helper": st["helper"]} if "helper" in st else {}),
         "board_mm": [round(st["size"][0], 3), round(st["size"][1], 3), st["t"]],
         "plates": [{"name": pl.name, "thickness_mm": pl.t, "size_mm": [round(pl.w, 2), round(pl.h, 2)], "z_mm": round(pl.z, 2), "material": pl.material, "note": pl.note} for pl in st["plates"]],
         "parts": st["parts"],
@@ -1238,8 +1266,8 @@ def write_station(station, cfg, rev, src, st):
 def moves(item, pr):
     """Does this body travel with the press plate?"""
     z = [v for p in item["prims"] for v in p[-2:]] if item["prims"] and item["prims"][0][0] != "ycyl" else []
-    lift = item["name"] in ("Bolt M8", "Nut M8", "Clamp plunger", "Linear bushing", "Screw M3", "Pusher", "Blade")
-    return pr is not None and (lift or bool(z) and min(z) >= pr.top - 0.01 and max(z) <= pr.press_z + 8 + P["yoke_gap"] + 12.01 and item["name"] != "Guide rod")
+    lift = item["name"] in ("Bolt M8", "Nut M8", "Clamp plunger", "Linear bushing", "Screw M3", "Nut M3", "Pusher", "Blade")
+    return pr is not None and (lift or bool(z) and min(z) >= pr.top - 0.01 and max(z) <= pr.press_z + 8 + P["yoke_gap"] + 12.01 and item["name"] not in ("Guide rod", "Stack screw M4"))
 
 
 def write_model(path, station, cfg, rev, src, st):
@@ -1274,20 +1302,15 @@ def main():
         board = load_board(src)
         st = {"esc": build_esc, "fc": build_fc, "rx": build_rx}[cfg["kind"]](name, cfg, rev, board, src)
         number(st["rows"])
-        for pl in st["plates"]:
-            label(pl, name, rev, src)
-        m = write_station(name, cfg, rev, src, st)
-        if a.model:
-            write_model(os.path.join(a.model, name + ".json"), name, cfg, rev, src, st)
+        st["bad"] += ["%s: no room for the engraving" % pl.name for pl in st["plates"] if not label(pl, name, rev, src)]
+        st["bad"] += ["%s: only %.2f mm between two holes" % (k, v[0]) for k, v in st["webs"].items() if v and v[0] < P["min_web"] - 1e-3]
         pins = [r for r in st["rows"] if r.get("copper") is not None]
         print("%-11s %s %s  %.2f x %.2f x %.1f mm  %d plates" % (name, cfg["sku"], rev, *st["size"], st["t"], len(st["plates"])))
         if pins:
             print("  %d pins: copper round the tip at least %.2f mm, nearest part %.2f mm" % (len(pins), min(r["copper"] for r in pins), min(r["clear"] for r in pins)))
-        for k, v in m["min_web_mm"].items():
+        for k, v in st["webs"].items():
             if v:
-                print("  %s: %.2f mm between the holes of %s and %s" % (k, v["web"], *v["between"]))
-                if v["web"] < P["min_web"] - 1e-3:
-                    st["bad"].append("%s: only %.2f mm between two holes" % (k, v["web"]))
+                print("  %s: %.2f mm between the holes of %s and %s" % (k, *v))
         if "rests" in st:
             print("  ledges: %s mm2 under the board; room for a pusher: %s mm" % (", ".join("%.0f" % a for _, a in st["rests"]), ", ".join("%.2f" % r for r, _ in st["rests"])))
         if "rest" in st:
@@ -1296,7 +1319,13 @@ def main():
             print("  the pocket also takes the board %s: the operator checks the side" % ", ".join(st["ways"]))
         for b in st["bad"]:
             print("  FAIL " + b)
+        if st["bad"]:
+            print("  nothing written")
             failed = 1
+            continue
+        write_station(name, cfg, rev, src, st)
+        if a.model:
+            write_model(os.path.join(a.model, name + ".json"), name, cfg, rev, src, st)
     sys.exit(failed)
 
 

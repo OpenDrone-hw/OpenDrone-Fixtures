@@ -11,15 +11,15 @@
  "min_web_mm": {
   "pin-plate": {
    "between": [
-    "P75 BATT+ (8-pin row)",
-    "P75 GND"
+    "PL75 BATT+ (8-pin row)",
+    "PL75 GND"
    ],
    "web": 0.4
   },
   "press": {
    "between": [
-    "P75 SWDIO ch3",
-    "P75 SWCLK ch3"
+    "PL75 SWDIO ch3",
+    "PL75 SWCLK ch3"
    ],
    "web": 0.8
   }
@@ -27,7 +27,6 @@
  "params": {
   "base": 160.0,
   "base_gap": 45.0,
-  "bench_screw_d": 6.5,
   "clamp_screw_d": 8.4,
   "dowel_len": 20.0,
   "dowel_under": 0.2,
@@ -42,6 +41,7 @@
   "fc_group_gap": 18.0,
   "fc_ledge": 1.0,
   "fc_margin": 18.0,
+  "fc_mount": 6.6,
   "fc_nest_t": 3.0,
   "fc_part_clear": 0.5,
   "fc_plug_w": 13.0,
@@ -49,6 +49,7 @@
   "fc_support_t": 6.0,
   "fc_usb_w": 13.0,
   "fc_wire_d": 10.0,
+  "foot_d": 6.5,
   "gnd_set": 1.0,
   "kerf": 0.0,
   "ledge": 6.0,
@@ -73,7 +74,7 @@
   "rod_fit": 0.1,
   "rod_free": 10.0,
   "rod_inset": 14.0,
-  "rod_len": 170.0,
+  "rod_len": 180.0,
   "rod_screw_d": 5.3,
   "rx_blade_side": 0.4,
   "rx_blade_t": 2.0,
@@ -141,7 +142,7 @@
    "item": "Guide rod",
    "qty": 4,
    "sets": "",
-   "spec": "steel, 8 mm h6 x 170 mm, M5 thread in both ends"
+   "spec": "steel, 8 mm h6 x 180 mm, M5 thread in both ends"
   },
   {
    "item": "Linear bushing, square flange",
@@ -168,23 +169,65 @@
    "spec": "M4 x 30, female-female (press to clamp plate)"
   },
   {
-   "item": "Screws",
-   "qty": 1,
-   "sets": "",
-   "spec": "8 M5 x 16, 12 M4 x 14, 4 M4 x 25, 16 M3 x 16 with nuts, 1 M8 x 35 with 2 nuts"
+   "item": "Rubber foot with M6 stud and nut",
+   "qty": 4,
+   "sets": "under the base",
+   "spec": "20 x 15 mm, stud 18 mm"
   },
   {
-   "item": "Hex standoff",
+   "item": "Screw",
+   "qty": 8,
+   "sets": "guide rods, through base and bridge",
+   "spec": "M5 x 16"
+  },
+  {
+   "item": "Screw",
+   "qty": 8,
+   "sets": "standoffs, through base and clamp plate",
+   "spec": "M4 x 14"
+  },
+  {
+   "item": "Screw, button head",
    "qty": 4,
-   "sets": "",
-   "spec": "M4 x 20 (motor plate)"
+   "sets": "standoffs, through the press plate from below",
+   "spec": "M4 x 14, head 2.2 mm"
+  },
+  {
+   "item": "Screw, button head",
+   "qty": 4,
+   "sets": "standoffs, through nest, support and pin plate",
+   "spec": "M4 x 25, head 2.2 mm"
+  },
+  {
+   "item": "Screw with nut",
+   "qty": 16,
+   "sets": "bushings, nut below the press plate",
+   "spec": "M3 x 16"
+  },
+  {
+   "item": "Screw with 2 nuts",
+   "qty": 1,
+   "sets": "clamp plate to the plunger, one nut each",
+   "spec": "M8 x 40"
+  },
+  {
+   "item": "Hex standoff with screw",
+   "qty": 4,
+   "sets": "motor plate",
+   "spec": "M4 x 20, male-female, screw M4 x 10"
+  },
+  {
+   "item": "Screw",
+   "qty": 16,
+   "sets": "motors, through the motor plate from below",
+   "spec": "M3 x 8"
   }
  ],
  "plates": [
   {
    "material": "clear acrylic, laser cut",
    "name": "base",
-   "note": "Base: guide rods and standoffs screw on from below; screw it to the bench",
+   "note": "Base: guide rods and standoffs screw on from below; stands on four rubber feet",
    "size_mm": [
     160.0,
     160.0
@@ -256,7 +299,7 @@
     110.0
    ],
    "thickness_mm": 8,
-   "z_mm": 117.0
+   "z_mm": 127.0
   },
   {
    "material": "clear acrylic, laser cut",

@@ -6,11 +6,20 @@
  ],
  "fits_the_wrong_way": [],
  "generated_by": "Station-Plates/generate.py",
+ "helper": {
+  "revision": "rev3.4",
+  "sku": "OpenESC-30x30",
+  "source": {
+   "commit": "08bbc090f69531da435ef746a1d72a723958683f",
+   "dirty": false,
+   "path": "hardware/4in1.kicad_pcb",
+   "repository": "OpenDrone/hardware/OpenESC-30x30"
+  }
+ },
  "min_web_mm": {},
  "params": {
   "base": 160.0,
   "base_gap": 45.0,
-  "bench_screw_d": 6.5,
   "clamp_screw_d": 8.4,
   "dowel_len": 20.0,
   "dowel_under": 0.2,
@@ -25,6 +34,7 @@
   "fc_group_gap": 18.0,
   "fc_ledge": 1.0,
   "fc_margin": 18.0,
+  "fc_mount": 6.6,
   "fc_nest_t": 3.0,
   "fc_part_clear": 0.5,
   "fc_plug_w": 13.0,
@@ -32,6 +42,7 @@
   "fc_support_t": 6.0,
   "fc_usb_w": 13.0,
   "fc_wire_d": 10.0,
+  "foot_d": 6.5,
   "gnd_set": 1.0,
   "kerf": 0.0,
   "ledge": 6.0,
@@ -56,7 +67,7 @@
   "rod_fit": 0.1,
   "rod_free": 10.0,
   "rod_inset": 14.0,
-  "rod_len": 170.0,
+  "rod_len": 180.0,
   "rod_screw_d": 5.3,
   "rx_blade_side": 0.4,
   "rx_blade_t": 2.0,
@@ -85,28 +96,58 @@
  },
  "parts": [
   {
-   "item": "Hex standoff with screws",
+   "item": "Motor driver board",
+   "qty": 2,
+   "sets": "contact face down, 8-pin plug to the pocket",
+   "spec": "OpenESC-30x30, a tested board"
+  },
+  {
+   "item": "Rubber mount",
    "qty": 8,
-   "sets": "mount holes of the motor driver board",
-   "spec": "M3 x 5, female-female (motor driver board)"
+   "sets": "in its four holes: metal must not touch the board there",
+   "spec": "M3 x 6.6 mm, comes with that board"
+  },
+  {
+   "item": "Spacer, nylon",
+   "qty": 8,
+   "sets": "between base and rubber mount",
+   "spec": "for M3, 2.5 mm high"
+  },
+  {
+   "item": "Screw with nut",
+   "qty": 8,
+   "sets": "from below, nut on the rubber mount",
+   "spec": "M3 x 20"
+  },
+  {
+   "item": "Wires, red and black",
+   "qty": 2,
+   "sets": "battery pads, through the 10 mm hole, to the bench supply",
+   "spec": "18 AWG, silicone"
+  },
+  {
+   "item": "Switch",
+   "qty": 2,
+   "sets": "in each red wire, marked A and B",
+   "spec": "on-off, 16 V DC, 2 A or more"
   },
   {
    "item": "Screw with nut",
    "qty": 6,
-   "sets": "",
-   "spec": "M4 x 25 (base, support, nest)"
+   "sets": "nest, support and base, nut below the base",
+   "spec": "M4 x 25"
   },
   {
-   "item": "Rubber foot",
+   "item": "Rubber foot, self-adhesive",
    "qty": 6,
-   "sets": "",
-   "spec": "18 mm x 10 mm, with screw hole M4"
+   "sets": "under the base, beside the nuts",
+   "spec": "18 mm x 10 mm"
   },
   {
    "item": "Cable tie",
    "qty": 2,
-   "sets": "",
-   "spec": "2.5 mm x 100 mm (USB-C cable to the base)"
+   "sets": "USB-C cable to the base",
+   "spec": "2.5 mm x 100 mm"
   }
  ],
  "plates": [

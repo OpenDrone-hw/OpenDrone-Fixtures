@@ -393,6 +393,30 @@ CUT
 40
 1.6
 0
+TEXT
+8
+ENGRAVE
+10
+-29
+20
+44
+40
+3
+1
+RX-MONO press
+0
+TEXT
+8
+ENGRAVE
+10
+-29
+20
+40.5
+40
+2
+1
+OpenRX-Mono rev2.3, 9da4aaad, 8 mm, this side up
+0
 ENDSEC
 0
 EOF

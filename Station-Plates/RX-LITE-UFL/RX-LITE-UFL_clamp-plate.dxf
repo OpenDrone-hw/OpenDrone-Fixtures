@@ -111,6 +111,42 @@ CUT
 40
 4.2
 0
+TEXT
+8
+ENGRAVE
+10
+-28
+20
+17
+40
+3
+1
+RX-LITE-UFL clamp-plate
+0
+TEXT
+8
+ENGRAVE
+10
+-28
+20
+13.5
+40
+2
+1
+OpenRX-Lite-UFL rev2.4
+0
+TEXT
+8
+ENGRAVE
+10
+-28
+20
+10
+40
+2
+1
+00b8e949, 8 mm, this side up
+0
 ENDSEC
 0
 EOF

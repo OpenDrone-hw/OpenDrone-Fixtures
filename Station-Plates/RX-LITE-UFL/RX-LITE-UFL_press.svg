@@ -35,4 +35,6 @@
 <circle cx="53.213" cy="52.35" r="0.7"/>
 <circle cx="52.817" cy="54.157" r="0.7"/>
 </g><g fill="#0000ff" font-family="sans-serif">
+<text x="24" y="15" font-size="3">RX-LITE-UFL press</text>
+<text x="24" y="18.5" font-size="2">OpenRX-Lite-UFL rev2.4, 00b8e949, 8 mm, this side up</text>
 </g></svg>

@@ -89,6 +89,7 @@ def tube(name, pts, d, mat):
 
 labels = {}
 floor = 0
+table = min(q[-2] for i in M["asm"] if i["name"] == "Rubber foot" for q in i["prims"])
 for p in M["plates"]:
     if NEST and PRESS and p["name"] not in ("pin-plate", "support", "nest"):
         continue
@@ -96,7 +97,7 @@ for p in M["plates"]:
     loops = p["contours"] + [ring(x, y, d, 40) for x, y, d, _, _ in p["holes"]]
     dx, dy, z = 0, 0, p["z"] + up
     if p["beside"]:
-        dx, dy, z = 160, -22, M["heights"]["base"] + 20
+        dx, dy, z = 160, -22, table + 20
         loops = [[(x + dx, y + dy) for x, y in l] for l in loops]
         for x, y, d, what, _ in p["holes"]:
             if "standoff" in what:
@@ -111,7 +112,7 @@ for p in M["plates"]:
     labels[p["name"]] = (dx + p["w"] / 2, dy - p["h"] / 2, z + p["t"] / 2)
     floor = min(floor, z)
 for i in M["asm"]:
-    if NEST and PRESS and (i["moves"] or i["name"].startswith(("Toggle", "Guide rod", "Screw", "Standoff"))):
+    if NEST and PRESS and (i["moves"] or i["name"].startswith(("Toggle", "Guide rod", "Screw", "Standoff", "Rubber foot", "Nut M6"))):
         continue
     up = LIFT if i["moves"] else 0
     for q in i["prims"]:
@@ -122,7 +123,7 @@ for i in M["asm"]:
             extrude(i["name"], [ring(0, -20, 9, 24)], z - 6, z + 8, "steel")
             labels["handle"] = (0, -20, z + 8 + length / 2)
             continue
-        holes = [ring(c[1], c[2], c[3], 32) for c in i["cut"] if c[3]]
+        holes = [ring(c[1], c[2], c[3], 32) for c in i["cut"] if c[3] and (k != "box" or q[1] < c[1] < q[3] and q[2] < c[2] < q[4])]
         if k == "cyl":
             loops = [ring(q[1], q[2], q[3], 40)] + holes
         elif k == "hex":
@@ -153,7 +154,7 @@ for b in M["boards"]:
     root.location = (b["x"], b["y"], z)
     labels.setdefault("board" if b is M["boards"][0] else "helper", (b["x"], b["y"], b["z"] + 2))
 
-lowest = floor - (0 if PRESS else 10)
+lowest = floor if NEST and PRESS else table
 ground = bpy.data.meshes.new("ground")
 g = 4000
 ground.from_pydata([(-g, -g, lowest - 0.1), (g, -g, lowest - 0.1), (g, g, lowest - 0.1), (-g, g, lowest - 0.1)], [], [(0, 1, 2, 3)])

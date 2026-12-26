@@ -423,6 +423,30 @@ DRILL
 40
 0.7
 0
+TEXT
+8
+ENGRAVE
+10
+-33
+20
+42
+40
+3
+1
+RX-LITE-UFL press
+0
+TEXT
+8
+ENGRAVE
+10
+-33
+20
+38.5
+40
+2
+1
+OpenRX-Lite-UFL rev2.4, 00b8e949, 8 mm, this side up
+0
 ENDSEC
 0
 EOF

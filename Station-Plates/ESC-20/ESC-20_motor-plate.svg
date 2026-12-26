@@ -33,6 +33,6 @@
 <text x="78" y="14.5" font-size="4">M2</text>
 <text x="28" y="64.5" font-size="4">M3</text>
 <text x="78" y="64.5" font-size="4">M4</text>
-<text x="14" y="104" font-size="3">ESC-20 motor-plate</text>
-<text x="14" y="108" font-size="2">OpenESC-20x20 rev3.4, 2fdb2ed7, 5 mm, this side up</text>
+<text x="6" y="45" font-size="3">ESC-20 motor-plate</text>
+<text x="6" y="48.5" font-size="2">OpenESC-20x20 rev3.4, 2fdb2ed7, 5 mm, this side up</text>
 </g></svg>

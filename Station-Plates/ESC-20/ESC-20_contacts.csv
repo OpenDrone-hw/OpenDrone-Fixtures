@@ -3,13 +3,13 @@ id,plate,group,ref,net,pin,receptacle,receptacle_proud_mm,hole_mm,x_mm,y_mm,copp
 2,pin-plate,power,pad 1,BATT+,P100,R100,0,1.75,2.504,-15.025,0.90,1.75
 3,pin-plate,power,pad 2,GND,P100,R100,1,1.75,-2.504,-15.025,0.90,1.70
 4,pin-plate,power,pad 2,GND,P100,R100,1,1.75,-6.113,-15.425,1.06,1.81
-5,pin-plate,signal,pad 3,BATT+ (8-pin row),P75,R75,0,1.4,5.25,16.247,0.35,1.57
-6,pin-plate,signal,pad 4,GND,P75,R75,1,1.4,3.75,15.253,0.35,0.26
-7,pin-plate,signal,pad 5,CURR,P75,R75,0,1.4,2.25,16.247,0.35,1.25
-8,pin-plate,signal,pad 7,M1 signal,P75,R75,0,1.4,-0.75,15.253,0.35,0.28
-9,pin-plate,signal,pad 8,M2 signal,P75,R75,0,1.4,-2.25,16.247,0.35,1.28
-10,pin-plate,signal,pad 9,M3 signal,P75,R75,0,1.4,-3.75,15.253,0.35,0.28
-11,pin-plate,signal,pad 10,M4 signal,P75,R75,0,1.4,-5.25,16.247,0.35,1.64
+5,pin-plate,signal,pad 3,BATT+ (8-pin row),PL75,RL75,0,1.4,5.25,16.247,0.35,1.57
+6,pin-plate,signal,pad 4,GND,PL75,RL75,1,1.4,3.75,15.253,0.35,0.26
+7,pin-plate,signal,pad 5,CURR,PL75,RL75,0,1.4,2.25,16.247,0.35,1.25
+8,pin-plate,signal,pad 7,M1 signal,PL75,RL75,0,1.4,-0.75,15.253,0.35,0.28
+9,pin-plate,signal,pad 8,M2 signal,PL75,RL75,0,1.4,-2.25,16.247,0.35,1.28
+10,pin-plate,signal,pad 9,M3 signal,PL75,RL75,0,1.4,-3.75,15.253,0.35,0.28
+11,pin-plate,signal,pad 10,M4 signal,PL75,RL75,0,1.4,-5.25,16.247,0.35,1.64
 12,pin-plate,phase,pad 12,M4 phase A,P100,R100,0,1.75,15.536,9.85,0.93,1.47
 13,pin-plate,phase,pad 13,M4 phase B,P100,R100,0,1.75,15.536,6.35,0.93,1.34
 14,pin-plate,phase,pad 14,M4 phase C,P100,R100,0,1.75,15.536,2.85,0.93,1.34
@@ -24,14 +24,14 @@ id,plate,group,ref,net,pin,receptacle,receptacle_proud_mm,hole_mm,x_mm,y_mm,copp
 23,pin-plate,phase,pad 23,M1 phase A,P100,R100,0,1.75,-15.536,-7.65,0.93,1.48
 L1,pin-plate,locating pin,mount hole,,steel 2.8 x 20,,,2.8,10,11.1,,
 L2,pin-plate,locating pin,mount hole,,steel 2.8 x 20,,,2.8,-10,-8.9,,
-S1,press,programming,TP1,SWDIO ch1,P75,R75,3,1.4,-7.4,-4.6,0.50,1.04
-S2,press,programming,TP2,SWDIO ch2,P75,R75,3,1.4,-6.2,3.7,0.50,0.76
-S3,press,programming,TP3,SWCLK ch2,P75,R75,3,1.4,-4,3.7,0.50,0.75
-S4,press,programming,TP4,SWCLK ch1,P75,R75,3,1.4,-5.2,-4.6,0.50,1.04
-S5,press,programming,TP5,SWDIO ch3,P75,R75,3,1.4,6.1,-1.45,0.50,0.75
-S6,press,programming,TP6,SWCLK ch3,P75,R75,3,1.4,3.9,-1.45,0.50,0.76
-S7,press,programming,TP7,SWDIO ch4,P75,R75,3,1.4,7.5,6.8,0.50,1.00
-S8,press,programming,TP8,SWCLK ch4,P75,R75,3,1.4,5.3,6.8,0.50,1.00
+S1,press,programming,TP1,SWDIO ch1,PL75,RL75,3,1.4,-7.4,-4.6,0.50,1.04
+S2,press,programming,TP2,SWDIO ch2,PL75,RL75,3,1.4,-6.2,3.7,0.50,0.76
+S3,press,programming,TP3,SWCLK ch2,PL75,RL75,3,1.4,-4,3.7,0.50,0.75
+S4,press,programming,TP4,SWCLK ch1,PL75,RL75,3,1.4,-5.2,-4.6,0.50,1.04
+S5,press,programming,TP5,SWDIO ch3,PL75,RL75,3,1.4,6.1,-1.45,0.50,0.75
+S6,press,programming,TP6,SWCLK ch3,PL75,RL75,3,1.4,3.9,-1.45,0.50,0.76
+S7,press,programming,TP7,SWDIO ch4,PL75,RL75,3,1.4,7.5,6.8,0.50,1.00
+S8,press,programming,TP8,SWCLK ch4,PL75,RL75,3,1.4,5.3,6.8,0.50,1.00
 D1,press,pusher,beside a mount hole,,POM 3 x 16,,,3,13.2,10.7,,
 D2,press,pusher,beside a mount hole,,POM 3 x 16,,,3,13.2,-8.4,,
 D3,press,pusher,beside a mount hole,,POM 3 x 16,,,3,-13.1,10.7,,

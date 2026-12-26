@@ -10,7 +10,7 @@
       "od": 1.66, "ring_d": 1.8, "length": 30.1, "hole": 1.75, "hole_range": [1.70, 1.75]
     }
   },
-  "P75": {
+  "PL75": {
     "name": "Spring pin, 75 mil, spear tip",
     "order": "PL75-B1 (long P75, spear), length 33.3 mm",
     "example": "CCP P-111B",

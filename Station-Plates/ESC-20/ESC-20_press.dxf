@@ -421,6 +421,30 @@ DRILL
 40
 1.5
 0
+TEXT
+8
+ENGRAVE
+10
+-33
+20
+42
+40
+3
+1
+ESC-20 press
+0
+TEXT
+8
+ENGRAVE
+10
+-33
+20
+38.5
+40
+2
+1
+OpenESC-20x20 rev3.4, 2fdb2ed7, 8 mm, this side up
+0
 ENDSEC
 0
 EOF

@@ -39,5 +39,5 @@
 <circle cx="41.75" cy="70.25" r="1.9"/>
 </g><g fill="#0000ff" font-family="sans-serif">
 <text x="22" y="9" font-size="3">ESC-30 pin-plate</text>
-<text x="22" y="13" font-size="2">OpenESC-30x30 rev3.4, 08bbc090, 8 mm, this side up</text>
+<text x="22" y="12.5" font-size="2">OpenESC-30x30 rev3.4, 08bbc090, 8 mm, this side up</text>
 </g></svg>
