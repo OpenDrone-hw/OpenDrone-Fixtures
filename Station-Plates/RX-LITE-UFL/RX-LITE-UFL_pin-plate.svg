@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="114mm" height="114mm" viewBox="0 0 114 114">
+<!-- Pin plate: carries the support. Red: cut. Green: drill. Blue: engrave. Units mm. -->
+<g fill="none" stroke="#ff0000" stroke-width="0.1">
+<polygon points="2,112 112,112 112,2 2,2"/>
+<circle cx="16" cy="98" r="4.05"/>
+<circle cx="16" cy="16" r="4.05"/>
+<circle cx="98" cy="98" r="4.05"/>
+<circle cx="98" cy="16" r="4.05"/>
+<circle cx="12" cy="77" r="2.15"/>
+<circle cx="12" cy="37" r="2.15"/>
+<circle cx="102" cy="77" r="2.15"/>
+<circle cx="102" cy="37" r="2.15"/>
+</g><g fill="none" stroke="#008000" stroke-width="0.1">
+</g><g fill="#0000ff" font-family="sans-serif">
+<text x="22" y="9" font-size="3">RX-LITE-UFL pin-plate</text>
+<text x="22" y="13" font-size="2">OpenRX-Lite-UFL rev2.4, 00b8e949, 8 mm, this side up</text>
+</g></svg>

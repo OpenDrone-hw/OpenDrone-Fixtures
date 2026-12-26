@@ -1,6 +1,8 @@
-plate,kind,ref,net,pin,x_mm,y_mm,hole_mm,copper_margin_mm
-pogo,pin,TP1,RX,"castellation, F side down, land 1.90 x 2.00",3.816,-4.65,1.4,0.75
-pogo,pin,TP2,TX,"castellation, F side down, land 1.90 x 2.00",1.276,-4.65,1.4,0.75
-pogo,pin,TP3,5V,"castellation, F side down, land 1.90 x 2.00",-1.27,-4.65,1.4,0.75
-pogo,pin,TP4,GND,"castellation, F side down, land 1.90 x 2.00",-3.787,-4.65,1.4,0.75
-pogo,pin,TP5,BOOT,"pad, F side down, land 1.20 x 1.00",-4.183,-2.843,1.4,0.39
+id,plate,group,ref,net,pin,receptacle,receptacle_proud_mm,hole_mm,x_mm,y_mm,copper_mm,part_clearance_mm
+1,press,contact,TP1,RX,P75,R75,3,1.4,3.816,4.65,0.75,2.03
+2,press,contact,TP2,TX,P75,R75,3,1.4,1.276,4.65,0.75,2.03
+3,press,contact,TP3,+5V,P75,R75,3,1.4,-1.27,4.65,0.75,2.36
+4,press,contact,TP4,GND,P75,R75,3,1.4,-3.787,4.65,0.75,2.35
+5,press,contact,TP5,BOOT,P75,R75,3,1.4,-4.183,2.843,0.39,0.51
+W1,nest,opening,J1,antenna cable,slot 4 mm to the front,,,4,-2.75,-3.4,,
+W2,press,opening,D1,LED,window 18 x 16.5 mm,,,18,1.95,-4.65,,

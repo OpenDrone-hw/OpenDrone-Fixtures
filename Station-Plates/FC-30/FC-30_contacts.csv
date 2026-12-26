@@ -1,4 +1,9 @@
-plate,kind,ref,net,pin,x_mm,y_mm,hole_mm,copper_margin_mm
-support+nest,usb notch,USB1,,opens right,13.641,-2.12,13,
-nest,pocket,slot 1,,outline + 0.15,0,28.971,0,
-nest,pocket,slot 2,,outline + 0.15,0,-28.971,0,
+id,plate,group,ref,net,pin,receptacle,receptacle_proud_mm,hole_mm,x_mm,y_mm,copper_mm,part_clearance_mm
+N1,nest,pocket,slot 1,,outline + 0.15 mm,,,,-90.871,13,,
+W1,"support, nest",opening,USB1,USB-C plug,13 mm wide,,,,-92.941,-29.971,,
+W2,"support, nest",opening,Card1,memory card,13 mm wide,,,,-91.381,36.971,,
+W3,"support, nest",opening,P1,8-pin plug,13 mm wide,,,,-53.175,14.121,,
+N2,nest,pocket,slot 2,,outline + 0.15 mm,,,,27.971,13,,
+W4,"support, nest",opening,USB1,USB-C plug,13 mm wide,,,,25.901,-29.971,,
+W5,"support, nest",opening,Card1,memory card,13 mm wide,,,,27.461,36.971,,
+W6,"support, nest",opening,P1,8-pin plug,13 mm wide,,,,65.667,14.121,,

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="114mm" height="114mm" viewBox="0 0 114 114">
+<!-- Motor plate: four brushless motors without propellers; M3 screws from below. Red: cut. Green: drill. Blue: engrave. Units mm. -->
+<g fill="none" stroke="#ff0000" stroke-width="0.1">
+<polygon points="2,112 112,112 112,2 2,2"/>
+<circle cx="32" cy="32" r="4.5"/>
+<circle cx="37.657" cy="26.343" r="1.6"/>
+<circle cx="26.343" cy="26.343" r="1.6"/>
+<circle cx="26.343" cy="37.657" r="1.6"/>
+<circle cx="37.657" cy="37.657" r="1.6"/>
+<circle cx="82" cy="32" r="4.5"/>
+<circle cx="87.657" cy="26.343" r="1.6"/>
+<circle cx="76.343" cy="26.343" r="1.6"/>
+<circle cx="76.343" cy="37.657" r="1.6"/>
+<circle cx="87.657" cy="37.657" r="1.6"/>
+<circle cx="32" cy="82" r="4.5"/>
+<circle cx="37.657" cy="76.343" r="1.6"/>
+<circle cx="26.343" cy="76.343" r="1.6"/>
+<circle cx="26.343" cy="87.657" r="1.6"/>
+<circle cx="37.657" cy="87.657" r="1.6"/>
+<circle cx="82" cy="82" r="4.5"/>
+<circle cx="87.657" cy="76.343" r="1.6"/>
+<circle cx="76.343" cy="76.343" r="1.6"/>
+<circle cx="76.343" cy="87.657" r="1.6"/>
+<circle cx="87.657" cy="87.657" r="1.6"/>
+<circle cx="9" cy="105" r="2.15"/>
+<circle cx="9" cy="9" r="2.15"/>
+<circle cx="105" cy="105" r="2.15"/>
+<circle cx="105" cy="9" r="2.15"/>
+</g><g fill="none" stroke="#008000" stroke-width="0.1">
+</g><g fill="#0000ff" font-family="sans-serif">
+<text x="28" y="14.5" font-size="4">M1</text>
+<text x="78" y="14.5" font-size="4">M2</text>
+<text x="28" y="64.5" font-size="4">M3</text>
+<text x="78" y="64.5" font-size="4">M4</text>
+<text x="14" y="104" font-size="3">ESC-30 motor-plate</text>
+<text x="14" y="108" font-size="2">OpenESC-30x30 rev3.4, 08bbc090, 5 mm, this side up</text>
+</g></svg>

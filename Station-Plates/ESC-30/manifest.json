@@ -1,94 +1,273 @@
 {
  "board_mm": [
   44.419,
-  44.9
+  44.9,
+  1.6
+ ],
+ "fits_the_wrong_way": [
+  "turned over"
  ],
  "generated_by": "Station-Plates/generate.py",
  "min_web_mm": {
-  "pogo": {
+  "pin-plate": {
    "between": [
-    "signal +BATT",
-    "signal GND"
+    "P75 BATT+ (8-pin row)",
+    "P75 GND"
    ],
    "web": 0.4
   },
   "press": {
    "between": [
-    "SWD TP1",
-    "SWD TP4"
+    "P75 SWDIO ch1",
+    "P75 SWCLK ch1"
    ],
    "web": 1.14
   }
  },
  "params": {
-  "bushing_d": 15.0,
-  "dowel_clear": 1.0,
+  "base": 160.0,
+  "base_gap": 45.0,
+  "bench_screw_d": 6.5,
+  "clamp_screw_d": 8.4,
+  "dowel_len": 20.0,
   "dowel_under": 0.2,
+  "esc_support_t": 5.0,
+  "fc_back": 24.0,
+  "fc_card_out": 13.0,
+  "fc_card_w": 13.0,
+  "fc_esc_clear": 3.0,
+  "fc_esc_gap": 18.0,
+  "fc_esc_z": 5.0,
+  "fc_front": 50.0,
+  "fc_group_gap": 18.0,
   "fc_ledge": 1.0,
+  "fc_margin": 18.0,
+  "fc_nest_t": 3.0,
   "fc_part_clear": 0.5,
-  "fc_slot_gap": 20.0,
+  "fc_plug_w": 13.0,
   "fc_slots": 2,
-  "fc_usb_notch_w": 13.0,
+  "fc_support_t": 6.0,
+  "fc_usb_w": 13.0,
+  "fc_wire_d": 10.0,
+  "gnd_set": 1.0,
   "kerf": 0.0,
-  "margin": 30.0,
-  "min_wall": 0.5,
+  "ledge": 6.0,
+  "m4_d": 4.3,
+  "min_wall": 1.5,
   "min_web": 0.4,
-  "phase_hole": 2.0,
-  "plate_min": 110.0,
+  "motor_bolt_circle": 16.0,
+  "motor_centre_d": 9.0,
+  "motor_pitch": 50.0,
+  "motor_screw_d": 3.2,
+  "nest_t": 5.0,
+  "nest_wall": 6.0,
+  "part_clear": 0.2,
+  "phase_hole": 1.75,
+  "plate": 110.0,
   "pocket_clearance": 0.15,
-  "power_hole": 2.0,
+  "power_hole": 1.75,
   "power_pins_per_pad": 2,
+  "press_gap": 8.0,
+  "pusher_d": 3.0,
   "rod_d": 8.0,
-  "rod_inset": 10.0,
+  "rod_fit": 0.1,
+  "rod_free": 10.0,
+  "rod_inset": 14.0,
+  "rod_len": 170.0,
+  "rod_screw_d": 5.3,
+  "rx_blade_side": 0.4,
+  "rx_blade_t": 2.0,
+  "rx_cable_w": 4.0,
   "rx_edge_inset": 0.25,
+  "rx_finger_out": 8.0,
+  "rx_finger_w": 6.0,
+  "rx_flange_t": 3.0,
   "rx_hole_clear": 0.1,
+  "rx_nest_t": 3.0,
   "rx_part_clear": 0.3,
+  "rx_pass_d": 1.3,
   "rx_pin_hole": 1.4,
   "rx_pocket_clearance": 0.1,
-  "rx_support_t": 3.0,
+  "rx_support_t": 5.0,
+  "rx_window_w": 18.0,
   "signal_hole": 1.4,
-  "stack_screw_d": 4.3,
-  "stack_screw_inset": 10.0,
+  "stack_x": 45.0,
+  "stack_y": 20.0,
   "swd_hole": 1.4,
+  "swd_set": 3.0,
   "tip_r": 0.35,
-  "wire_window": 6.0
+  "yoke_gap": 30.0,
+  "yoke_x": 32.0,
+  "yoke_y": 14.0
  },
+ "parts": [
+  {
+   "item": "Spring pin, 100 mil, crown tip",
+   "qty": 16,
+   "sets": "support plate and press height",
+   "spec": "P100-H2 (crown), length 33.3 mm, for example CCP P-25H"
+  },
+  {
+   "item": "Receptacle for P100, solder cup",
+   "qty": 16,
+   "sets": "hole 1.75 mm (1.70 to 1.75)",
+   "spec": "R100, solder cup, press ring 7.5 mm below the mouth, no collar, for example CCP R-25W5C"
+  },
+  {
+   "item": "Spring pin, 75 mil, spear tip",
+   "qty": 15,
+   "sets": "support plate and press height",
+   "spec": "PL75-B1 (long P75, spear), length 33.3 mm, for example CCP P-111B"
+  },
+  {
+   "item": "Receptacle for PL75, solder cup",
+   "qty": 15,
+   "sets": "hole 1.40 mm (1.35 to 1.40)",
+   "spec": "RL75, solder cup, press ring 7.5 mm below the mouth, no collar, for example CCP R-111WC"
+  },
+  {
+   "item": "Locating pin",
+   "qty": 2,
+   "sets": "mount hole 4.0 mm minus 0.2",
+   "spec": "steel, 3.8 mm x 20 mm, chamfered tip"
+  },
+  {
+   "item": "Pusher",
+   "qty": 4,
+   "sets": "8 mm below the press plate",
+   "spec": "POM rod, 3 mm x 16 mm"
+  },
+  {
+   "item": "Guide rod",
+   "qty": 4,
+   "sets": "",
+   "spec": "steel, 8 mm h6 x 170 mm, M5 thread in both ends"
+  },
+  {
+   "item": "Linear bushing, square flange",
+   "qty": 4,
+   "sets": "M3 holes in the press plate",
+   "spec": "LMK8UU"
+  },
+  {
+   "item": "Toggle clamp, push-pull, nose mount",
+   "qty": 1,
+   "sets": "20.5 mm hole in the bridge",
+   "spec": "GH-36204-M (136 kg, stroke 40 mm, plunger M8)"
+  },
+  {
+   "item": "Hex standoff",
+   "qty": 4,
+   "sets": "",
+   "spec": "M4 x 45, female-female (base to pin plate)"
+  },
+  {
+   "item": "Hex standoff",
+   "qty": 4,
+   "sets": "",
+   "spec": "M4 x 30, female-female (press to clamp plate)"
+  },
+  {
+   "item": "Screws",
+   "qty": 1,
+   "sets": "",
+   "spec": "8 M5 x 16, 12 M4 x 14, 4 M4 x 25, 16 M3 x 16 with nuts, 1 M8 x 35 with 2 nuts"
+  },
+  {
+   "item": "Hex standoff",
+   "qty": 4,
+   "sets": "",
+   "spec": "M4 x 20 (motor plate)"
+  }
+ ],
  "plates": [
   {
+   "material": "clear acrylic, laser cut",
    "name": "base",
-   "note": "Base: holds the guide rods (press fit), window for the pogo wire tails",
+   "note": "Base: guide rods and standoffs screw on from below; screw it to the bench",
+   "size_mm": [
+    160.0,
+    160.0
+   ],
+   "thickness_mm": 8,
+   "z_mm": -61.0
+  },
+  {
+   "material": "FR4 (G10) or bakelite, drilled",
+   "name": "pin-plate",
+   "note": "Pin plate: spring pins up into the contact face, two locating pins",
    "size_mm": [
     110.0,
     110.0
    ],
-   "thickness_mm": 8
+   "thickness_mm": 8,
+   "z_mm": -8
   },
   {
-   "name": "pogo",
-   "note": "Bottom pogo plate: spring pins up into the ESC's contact face; dowels locate the board",
+   "material": "clear acrylic, laser cut",
+   "name": "support",
+   "note": "Support: the board stops on four ledges beside its mount holes; everything else is open",
    "size_mm": [
     110.0,
     110.0
    ],
-   "thickness_mm": 8
+   "thickness_mm": 5.0,
+   "z_mm": 0
   },
   {
+   "material": "clear acrylic, laser cut",
    "name": "nest",
-   "note": "Nest: board pocket, loading guide; thickness = stop spacer + 1 mm (see README)",
+   "note": "Nest: loading guide for the board, contact face down, battery pads to the front",
    "size_mm": [
     110.0,
     110.0
    ],
-   "thickness_mm": 3
+   "thickness_mm": 5.0,
+   "z_mm": 5.0
   },
   {
+   "material": "FR4 (G10) or bakelite, drilled",
    "name": "press",
-   "note": "Press plate: rides on bushings, carries the SWD pogo pins onto the MCU face",
+   "note": "Press plate: on bushings; programming pins and four pushers",
    "size_mm": [
     110.0,
     110.0
    ],
-   "thickness_mm": 8
+   "thickness_mm": 8,
+   "z_mm": 14.6
+  },
+  {
+   "material": "clear acrylic, laser cut",
+   "name": "clamp-plate",
+   "note": "Clamp plate: on four standoffs above the press plate, so the pin tails stay free; the clamp's M8 bolt goes through the middle",
+   "size_mm": [
+    80.0,
+    48.0
+   ],
+   "thickness_mm": 8,
+   "z_mm": 52.6
+  },
+  {
+   "material": "clear acrylic, laser cut",
+   "name": "bridge",
+   "note": "Bridge: on top of the guide rods, carries the toggle clamp",
+   "size_mm": [
+    110.0,
+    110.0
+   ],
+   "thickness_mm": 8,
+   "z_mm": 117.0
+  },
+  {
+   "material": "clear acrylic, laser cut",
+   "name": "motor-plate",
+   "note": "Motor plate: four brushless motors without propellers; M3 screws from below",
+   "size_mm": [
+    110.0,
+    110.0
+   ],
+   "thickness_mm": 5,
+   "z_mm": 0
   }
  ],
  "revision": "rev3.4",

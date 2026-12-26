@@ -1,79 +1,147 @@
 {
  "board_mm": [
   37.942,
-  37.942
+  37.942,
+  1.6
  ],
+ "fits_the_wrong_way": [],
  "generated_by": "Station-Plates/generate.py",
  "min_web_mm": {},
  "params": {
-  "bushing_d": 15.0,
-  "dowel_clear": 1.0,
+  "base": 160.0,
+  "base_gap": 45.0,
+  "bench_screw_d": 6.5,
+  "clamp_screw_d": 8.4,
+  "dowel_len": 20.0,
   "dowel_under": 0.2,
+  "esc_support_t": 5.0,
+  "fc_back": 24.0,
+  "fc_card_out": 13.0,
+  "fc_card_w": 13.0,
+  "fc_esc_clear": 3.0,
+  "fc_esc_gap": 18.0,
+  "fc_esc_z": 5.0,
+  "fc_front": 50.0,
+  "fc_group_gap": 18.0,
   "fc_ledge": 1.0,
+  "fc_margin": 18.0,
+  "fc_nest_t": 3.0,
   "fc_part_clear": 0.5,
-  "fc_slot_gap": 20.0,
+  "fc_plug_w": 13.0,
   "fc_slots": 2,
-  "fc_usb_notch_w": 13.0,
+  "fc_support_t": 6.0,
+  "fc_usb_w": 13.0,
+  "fc_wire_d": 10.0,
+  "gnd_set": 1.0,
   "kerf": 0.0,
-  "margin": 30.0,
-  "min_wall": 0.5,
+  "ledge": 6.0,
+  "m4_d": 4.3,
+  "min_wall": 1.5,
   "min_web": 0.4,
-  "phase_hole": 2.0,
-  "plate_min": 110.0,
+  "motor_bolt_circle": 16.0,
+  "motor_centre_d": 9.0,
+  "motor_pitch": 50.0,
+  "motor_screw_d": 3.2,
+  "nest_t": 5.0,
+  "nest_wall": 6.0,
+  "part_clear": 0.2,
+  "phase_hole": 1.75,
+  "plate": 110.0,
   "pocket_clearance": 0.15,
-  "power_hole": 2.0,
+  "power_hole": 1.75,
   "power_pins_per_pad": 2,
+  "press_gap": 8.0,
+  "pusher_d": 3.0,
   "rod_d": 8.0,
-  "rod_inset": 10.0,
+  "rod_fit": 0.1,
+  "rod_free": 10.0,
+  "rod_inset": 14.0,
+  "rod_len": 170.0,
+  "rod_screw_d": 5.3,
+  "rx_blade_side": 0.4,
+  "rx_blade_t": 2.0,
+  "rx_cable_w": 4.0,
   "rx_edge_inset": 0.25,
+  "rx_finger_out": 8.0,
+  "rx_finger_w": 6.0,
+  "rx_flange_t": 3.0,
   "rx_hole_clear": 0.1,
+  "rx_nest_t": 3.0,
   "rx_part_clear": 0.3,
+  "rx_pass_d": 1.3,
   "rx_pin_hole": 1.4,
   "rx_pocket_clearance": 0.1,
-  "rx_support_t": 3.0,
+  "rx_support_t": 5.0,
+  "rx_window_w": 18.0,
   "signal_hole": 1.4,
-  "stack_screw_d": 4.3,
-  "stack_screw_inset": 10.0,
+  "stack_x": 45.0,
+  "stack_y": 20.0,
   "swd_hole": 1.4,
+  "swd_set": 3.0,
   "tip_r": 0.35,
-  "wire_window": 6.0
+  "yoke_gap": 30.0,
+  "yoke_x": 32.0,
+  "yoke_y": 14.0
  },
+ "parts": [
+  {
+   "item": "Hex standoff with screws",
+   "qty": 8,
+   "sets": "mount holes of the motor driver board",
+   "spec": "M3 x 5, female-female (motor driver board)"
+  },
+  {
+   "item": "Screw with nut",
+   "qty": 6,
+   "sets": "",
+   "spec": "M4 x 25 (base, support, nest)"
+  },
+  {
+   "item": "Rubber foot",
+   "qty": 6,
+   "sets": "",
+   "spec": "18 mm x 10 mm, with screw hole M4"
+  },
+  {
+   "item": "Cable tie",
+   "qty": 2,
+   "sets": "",
+   "spec": "2.5 mm x 100 mm (USB-C cable to the base)"
+  }
+ ],
  "plates": [
   {
+   "material": "clear acrylic, laser cut",
    "name": "base",
-   "note": "Base: flat, rubber feet; support and nest plates screw on at the corners",
+   "note": "Base: on rubber feet; carries the motor driver boards, slots for the cable ties",
    "size_mm": [
-    110.0,
-    155.884604
+    255.68,
+    111.94
    ],
-   "thickness_mm": 8
+   "thickness_mm": 8,
+   "z_mm": -8
   },
   {
+   "material": "clear acrylic, laser cut",
    "name": "support",
-   "note": "Support: ledge under the board edge, window clears bottom-side parts and the USB plug",
+   "note": "Support: ledge under the board edge, open under the connectors",
    "size_mm": [
-    110.0,
-    155.884604
+    255.68,
+    111.94
    ],
-   "thickness_mm": 3
+   "thickness_mm": 6.0,
+   "z_mm": 0
   },
   {
+   "material": "clear acrylic, laser cut",
    "name": "nest",
-   "note": "Nest: board pocket, keeps both boards still for the gyro checks",
+   "note": "Nest: board pocket, slots for the USB-C plug, the 8-pin plug and the memory card",
    "size_mm": [
-    110.0,
-    155.884604
+    255.68,
+    111.94
    ],
-   "thickness_mm": 3
-  },
-  {
-   "name": "cable-bar",
-   "note": "Cable clamp bar: screws over the USB and ESC cables",
-   "size_mm": [
-    155.884604,
-    16.0
-   ],
-   "thickness_mm": 8
+   "thickness_mm": 3.0,
+   "z_mm": 6.0
   }
  ],
  "revision": "rev3.4",

@@ -1,17 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="114mm" height="114mm" viewBox="0 0 114 114">
-<!-- Press plate: on bushings; a 3 mm foam pad (outline + 2 mm) under it presses the up-facing parts. Red: cut. Blue: engrave. Units mm. -->
+<!-- Press plate: on bushings; blade onto the castellated edge. Red: cut. Green: drill. Blue: engrave. Units mm. -->
 <g fill="none" stroke="#ff0000" stroke-width="0.1">
-<polygon points="2,112 112,112 112,2 2,2"/>
-<circle cx="12" cy="102" r="7.5"/>
-<circle cx="12" cy="12" r="7.5"/>
-<circle cx="102" cy="102" r="7.5"/>
-<circle cx="102" cy="12" r="7.5"/>
-</g><g fill="none" stroke="#0000ff" stroke-width="0.1">
-<line x1="55.5" y1="57" x2="58.5" y2="57"/>
-<line x1="57" y1="58.5" x2="57" y2="55.5"/>
+<polygon points="112,2 2,2 2,112 112,112"/>
+<polygon points="48.033,75.8 48.011,75.798 48,75.756 48,51.933 48.002,51.911 48.044,51.9 65.967,51.9 65.989,51.902 66,51.944 66,75.767 65.998,75.789 65.956,75.8"/>
+<circle cx="16" cy="98" r="5"/>
+<circle cx="7.515" cy="106.485" r="1.6"/>
+<circle cx="7.515" cy="89.515" r="1.6"/>
+<circle cx="24.485" cy="106.485" r="1.6"/>
+<circle cx="24.485" cy="89.515" r="1.6"/>
+<circle cx="16" cy="16" r="5"/>
+<circle cx="7.515" cy="24.485" r="1.6"/>
+<circle cx="7.515" cy="7.515" r="1.6"/>
+<circle cx="24.485" cy="24.485" r="1.6"/>
+<circle cx="24.485" cy="7.515" r="1.6"/>
+<circle cx="98" cy="98" r="5"/>
+<circle cx="89.515" cy="106.485" r="1.6"/>
+<circle cx="89.515" cy="89.515" r="1.6"/>
+<circle cx="106.485" cy="106.485" r="1.6"/>
+<circle cx="106.485" cy="89.515" r="1.6"/>
+<circle cx="98" cy="16" r="5"/>
+<circle cx="89.515" cy="24.485" r="1.6"/>
+<circle cx="89.515" cy="7.515" r="1.6"/>
+<circle cx="106.485" cy="24.485" r="1.6"/>
+<circle cx="106.485" cy="7.515" r="1.6"/>
+<circle cx="25" cy="71" r="2.15"/>
+<circle cx="25" cy="43" r="2.15"/>
+<circle cx="89" cy="71" r="2.15"/>
+<circle cx="89" cy="43" r="2.15"/>
+<circle cx="47.5" cy="43.4" r="1.6"/>
+<circle cx="66.5" cy="43.4" r="1.6"/>
+</g><g fill="none" stroke="#008000" stroke-width="0.1">
 </g><g fill="#0000ff" font-family="sans-serif">
-<text x="54" y="71.8" font-size="2">clamp</text>
-<text x="28" y="10" font-size="3">RX-MONO press</text>
-<text x="28" y="108" font-size="2.2">OpenRX-Mono rev2.3 src 9da4aaad t=8 mm, view from above</text>
 </g></svg>
