@@ -1,5 +1,10 @@
 # OpenDrone-Fixtures
 
+> [!WARNING]
+> This repository is archived and no longer maintained.
+> `Station-Plates/` was generated and never built or tested: do not make fixtures from it.
+> The four `OpenESC-*` folders are the boards we used for batch 1. Their READMEs contain errors: check wiring and contacts in the KiCad files against your ESC.
+
 Test fixtures, flashing jigs and other bench boards for the OpenDrone hardware
 line. 
 
